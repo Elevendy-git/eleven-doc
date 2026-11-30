@@ -90,6 +90,7 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
 .has-intro-media .project-text-content { min-height: 0; padding: 64px 0 40px; }
 .has-intro-media .project-portfolio-page + .project-portfolio-page { margin-top: 16px; }
 .project-feature-board { isolation: isolate; }
+.project-feature-board[data-feature-id="tasks-slides-flow"] { overflow: hidden; border-radius: 12px; }
 .project-feature-board:not(.is-loaded) { background: transparent; }
 .project-feature-video-frame { position: absolute; overflow: hidden; cursor: pointer; }
 .project-feature-video-frame .project-portfolio-video { display: block; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border-radius: 0; background: transparent; object-fit: cover; pointer-events: none; }
@@ -145,9 +146,9 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
 .project-dialog[data-content-layout="boards"] .project-text-copy p { color: #555; font-size: 16px; line-height: 1.8; text-wrap: pretty; }
 .project-dialog[data-content-layout="boards"] .project-text-copy p + p { margin-top: 16px; }
 
-.project-dialog[data-content-layout="boards"] :is(#project-section-code-components, #project-section-settings-v2) { padding-top: 64px; }
-.project-dialog[data-content-layout="boards"] :is(#project-section-code-components, #project-section-settings-v2) .project-text-content { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 0; }
-.project-dialog[data-content-layout="boards"] :is(#project-section-code-components, #project-section-settings-v2) .project-text-copy { max-width: none; }
+.project-dialog[data-content-layout="boards"] #project-section-code-components { padding-top: 64px; }
+.project-dialog[data-content-layout="boards"] #project-section-code-components .project-text-content { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 0; }
+.project-dialog[data-content-layout="boards"] #project-section-code-components .project-text-copy { max-width: none; }
 @media (max-width: 1100px) {
   .project-dialog[data-content-layout="boards"] .project-text-content { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
@@ -186,7 +187,7 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
   .project-dialog[data-content-layout="boards"] .project-text-content { gap: 20px; padding: 8px 8px 4px; }
   .project-dialog[data-content-layout="boards"] .project-content-placeholder { padding: 8px 8px 4px; }
   .project-dialog[data-content-layout="boards"] .project-text-copy p { font-size: 15px; line-height: 1.8; }
-  .project-dialog[data-content-layout="boards"] :is(#project-section-code-components, #project-section-settings-v2) { padding-top: 40px; }
+  .project-dialog[data-content-layout="boards"] #project-section-code-components { padding-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .project-dialog[open], .project-dialog-spinner { animation: none; }

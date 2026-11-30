@@ -1,6 +1,43 @@
 {
   "sections": [
     {
+      "id": "tasks",
+      "title": "Supersonic for Mac (Tasks)",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "Copilot for Mac 的任务功能让你轻松记录想法、整理待办事项并跟进任务。你可以手动创建任务，也可以让 Copilot 从对话中提取任务。所有任务都集中在侧边栏，方便随时查看和完成，让工作流程保持连贯。"
+        ],
+        "en": [
+          "Tasks in Copilot for Mac lets you easily capture ideas, organize action items, and keep track of your to-dos. You can create tasks manually or have Copilot extract them from your conversations. All tasks stay accessible in the sidebar, making it easy to review and complete them without breaking your workflow."
+        ]
+      },
+      "features": [
+        {
+          "id": "tasks-slides-flow",
+          "title": "Supersonic for Mac (Tasks)",
+          "src": "/assets/copilot-mac/features/copilot-mac-tasks-poster.webp?v=2cad0c35b4ce",
+          "width": 1728,
+          "height": 1116,
+          "video": {
+            "type": "video",
+            "src": "/assets/copilot-mac/features/copilot-mac-tasks.mp4?v=06df04826440",
+            "poster": "/assets/copilot-mac/features/copilot-mac-tasks-poster.webp?v=2cad0c35b4ce",
+            "width": 1728,
+            "height": 1116,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1728,
+              "height": 1116,
+              "radius": 0,
+              "stroke": 0
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "settings-v2",
       "title": "Settings V2",
       "type": "text",
