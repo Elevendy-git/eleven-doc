@@ -72,6 +72,48 @@ const linked = validation.readPortfolioLink('?project=bing-app&section=china-ai&
 assert.equal(linked.config.id, 'bing-app');
 assert.equal(linked.sectionId, 'china-ai');
 
+const navigationScrolls = [];
+const navigationSelections = [];
+const chapterTargets = {
+  '#project-section-tasks': { offsetTop: 48 },
+  '#project-section-settings-v2': { offsetTop: 1600 },
+};
+let reducedMotion = false;
+const navigation = vm.createContext({
+  manifest: { sections: [{ id: 'tasks' }, { id: 'settings-v2' }] },
+  project: { singleSection: false },
+  viewer: {
+    scrollTop: 8000, scrollLeft: 0, clientHeight: 800,
+    querySelector: selector => chapterTargets[selector],
+    scrollTo: options => navigationScrolls.push(options),
+  },
+  matchMedia: () => ({ matches: reducedMotion }),
+  setActiveSection: (...args) => navigationSelections.push(args),
+});
+vm.runInContext(functionsBetween('goToSection', 'function createDialog'), navigation);
+navigation.goToSection('tasks');
+assert.equal(navigationScrolls.at(-1).top, 0, 'Returning to the first chapter restores the complete document top, including its 48px inset.');
+assert.equal(navigationScrolls.at(-1).behavior, 'smooth', 'A long return to the top still animates.');
+navigation.goToSection('settings-v2');
+assert.equal(navigationScrolls.at(-1).top, 1600, 'Other chapters retain their own anchor positions.');
+chapterTargets['#project-section-tasks'].offsetTop = 24;
+navigation.goToSection('tasks');
+assert.equal(navigationScrolls.at(-1).top, 0, 'Mobile top padding must not become the first chapter scroll target.');
+navigation.project.singleSection = true;
+navigation.goToSection('settings-v2');
+assert.equal(navigationScrolls.at(-1).top, 0);
+assert.equal(navigationScrolls.at(-1).behavior, 'smooth', 'Bing chapters scroll back to the top smoothly too.');
+assert.deepEqual(navigationSelections.at(-1), ['settings-v2', true]);
+reducedMotion = true;
+navigation.goToSection('tasks');
+assert.equal(navigationScrolls.at(-1).behavior, 'instant', 'Reduced motion skips the Bing scroll animation.');
+navigation.project.singleSection = false;
+navigation.goToSection('tasks');
+assert.equal(navigationScrolls.at(-1).behavior, 'instant', 'Reduced motion skips continuous-document scroll animations too.');
+const navigationCount = navigationScrolls.length;
+navigation.goToSection('missing');
+assert.equal(navigationScrolls.length, navigationCount);
+
 class Node {
   constructor(tag) {
     this.tagName = tag;
@@ -330,5 +372,5 @@ async function manifest(data) {
   await assert.rejects(manifest({ sections: [{ ...mixed, features: [{ ...feature, video: { ...feature.video, poster: 'https://example.test/poster.webp' } }] }] }), /invalid media/);
   await assert.rejects(manifest({ sections: [{ id: 'image', title: 'Image', features: [feature] }] }), /invalid sections/);
   await assert.rejects(manifest({ sections: [{ ...text, features: [] }] }), /invalid media/);
-  console.log('Passed: single/shared-canvas feature validation, responsive geometry, independent playback controls, persistent manual pause, blocked-play retry, close cleanup, mixed text manifests, and hydration-safe links.');
+  console.log('Passed: chapter top alignment and smooth/reduced-motion navigation, single/shared-canvas feature validation, responsive geometry, independent playback controls, persistent manual pause, blocked-play retry, close cleanup, mixed text manifests, and hydration-safe links.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

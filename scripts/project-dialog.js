@@ -240,15 +240,18 @@
   function goToSection(id) {
     const target = viewer.querySelector("#project-section-" + id);
     if (!target) return;
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     if (project.singleSection) {
       setActiveSection(id, true);
-      viewer.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      viewer.scrollTo({ top: 0, left: 0, behavior });
       return;
     }
+    // The first chapter includes the document's top inset, just like opening it.
+    const top = id === manifest.sections[0].id ? 0 : target.offsetTop;
     viewer.scrollTo({
-      top: target.offsetTop,
-      left: viewer.scrollLeft,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches || Math.abs(target.offsetTop - viewer.scrollTop) > viewer.clientHeight * 2 ? "instant" : "smooth",
+      top,
+      left: 0,
+      behavior,
     });
     setActiveSection(id, true);
   }
