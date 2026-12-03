@@ -38,6 +38,26 @@
       ]
     },
     {
+      "id": "figma-make-template",
+      "title": "Copilot for Mac – Figma Make Template (v1.1)",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "我们为 Copilot for Mac 创建了 Figma Make 模板，让设计师能够直接通过代码设计功能，更高效地产出高保真原型。模板采用内部版本管理持续迭代（当前为 v1.1），让设计模式与功能不断演进，同时生成可供开发者直接参考的代码产物。这项工作连接了设计与工程流程，加快原型制作，提升设计与开发的一致性，并探索更一体化、以代码为支撑的设计方式。"
+        ],
+        "en": [
+          "We created a Figma Make template for Copilot for Mac to enable designers to design features directly through code and produce high-fidelity prototypes more efficiently. The template is iterated with internal versioning (currently v1.1), allowing design patterns and features to evolve over time, while also generating code artifacts that can be directly referenced by developers. This work bridges design and engineering workflows, accelerates prototyping, improves design–dev alignment, and explores a more integrated, code-informed design process."
+        ]
+      },
+      "pages": [
+        {
+          "src": "/assets/copilot-mac/figma-make-template-demo.webp?v=38d354d12842",
+          "width": 800,
+          "height": 459
+        }
+      ]
+    },
+    {
       "id": "see-my-thinking",
       "title": "See My Thinking",
       "type": "text",
