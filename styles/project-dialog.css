@@ -28,6 +28,7 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
   --project-ink: var(--ink, #242424);
   --project-line: #e6e6e6;
   --project-muted: #777;
+  --project-sidebar-width: 198px;
   position: fixed;
   inset: 0;
   width: min(1640px, calc(100vw - 64px));
@@ -59,7 +60,8 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
 .project-dialog :is(button, a, select, [tabindex]):focus { outline: none; }
 .project-dialog[data-dialog-input='keyboard'] :is(button, a, select, [tabindex]):focus { outline: 2px solid var(--project-ink); outline-offset: 3px; }
 .project-dialog-body { display: flex; flex: 1; min-height: 0; }
-.project-dialog-sidebar { flex: 0 0 198px; min-height: 0; padding: 27px 16px 20px; border-right: 1px solid var(--project-line); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.project-dialog-sidebar { flex: 0 0 var(--project-sidebar-width); min-height: 0; padding: 27px 16px 20px; border-right: 1px solid var(--project-line); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.project-dialog[data-project-id="competitor-research"] :is(.project-dialog-sidebar, .project-dialog-mobile-nav) { display: none; }
 .project-dialog-directory { display: flex; flex-direction: column; gap: 5px; }
 .project-directory-group { display: flex; flex-direction: column; gap: 5px; }
 .project-directory-group + .project-directory-group { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--project-line); }
@@ -145,6 +147,7 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
 }
 .project-dialog[data-content-layout="boards"] .project-dialog-viewer { background: #fff; scrollbar-gutter: stable; }
 .project-dialog[data-content-layout="boards"] .project-portfolio-pages { box-sizing: border-box; max-width: 1200px; padding: 48px clamp(28px, 3.4vw, 48px) 64px; }
+.project-dialog[data-project-id="competitor-research"] .project-portfolio-pages { max-width: min(1200px, calc(100% - var(--project-sidebar-width))); }
 .project-dialog[data-content-layout="boards"] .project-portfolio-section { padding: 0; background: transparent; }
 .project-dialog[data-content-layout="boards"] .project-portfolio-section:not([hidden]) ~ .project-portfolio-section:not([hidden]) { padding-top: var(--project-media-gap); }
 .project-dialog[data-content-layout="boards"] .project-portfolio-section:not([hidden]) ~ .project-portfolio-section:not([hidden]):has(> .project-text-content) { padding-top: var(--project-chapter-gap); }
@@ -162,10 +165,11 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
 @keyframes project-dialog-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes project-dialog-spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) {
-  .project-dialog-sidebar { flex-basis: 168px; padding-inline: 12px; }
+  .project-dialog { --project-sidebar-width: 168px; }
+  .project-dialog-sidebar { padding-inline: 12px; }
 }
 @media (max-width: 760px) {
-  .project-dialog { width: calc(100vw - 16px); height: calc(100dvh - 24px); border-radius: 18px; }
+  .project-dialog { --project-sidebar-width: 0px; width: calc(100vw - 16px); height: calc(100dvh - 24px); border-radius: 18px; }
   .project-dialog[open] { animation-name: project-dialog-fade; }
   .project-dialog-close { top: 6px; right: 10px; width: 44px; height: 44px; box-shadow: none; }
   .project-dialog-sidebar { display: none; }
@@ -186,6 +190,7 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
   .project-dialog-mobile-nav select { flex: 1; min-width: 0; min-height: 44px; padding: 4px 24px 4px 0; border: 0; color: #555; background: #fff; font-family: inherit; font-size: 12px; line-height: 1.5; }
   .project-dialog[data-content-layout="boards"] { --project-title-copy-gap: 12px; --project-copy-media-gap: 20px; --project-chapter-gap: 40px; }
   .project-dialog[data-content-layout="boards"] .project-portfolio-pages { padding: 24px 12px 32px; }
+  .project-dialog[data-project-id="competitor-research"] .project-portfolio-pages { padding-top: 64px; }
   .project-dialog[data-content-layout="boards"] .project-text-copy p { font-size: 15px; line-height: 1.8; }
   .project-dialog[data-content-layout="boards"] .project-text-copy p + p { margin-top: 12px; }
 }
