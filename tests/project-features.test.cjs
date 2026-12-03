@@ -14,7 +14,7 @@ const feature = {
     frame: { x: 213, y: 265, width: 484, height: 1047.425537109375, radius: 49.641029357910156, stroke: 2.482051372528076 },
   },
 };
-const ui = { invalidMedia: 'invalid media', invalidSections: 'invalid sections', emptyPages: 'empty pages', pauseVideo: 'Pause video', playVideo: 'Play video', video: title => `${title} prototype demo`, portfolio: title => `${title} portfolio` };
+const ui = { invalidMedia: 'invalid media', invalidSections: 'invalid sections', emptyPages: 'empty pages', pauseVideo: 'Pause video', playVideo: 'Play video', videoProgress: 'Video progress', video: title => `${title} prototype demo`, portfolio: title => `${title} portfolio` };
 const configuration = vm.createContext({ isEnglish: false });
 vm.runInContext(source.slice(source.indexOf('  const projects ='), source.indexOf('  const manifestCache =')) + '\nglobalThis.projects = projects;', configuration);
 const validation = vm.createContext({ ui, URLSearchParams, projects: configuration.projects });
@@ -76,6 +76,8 @@ assert.equal(linked.sectionId, 'china-ai');
 const linkedResearch = validation.readPortfolioLink('?project=competitor-research');
 assert.equal(linkedResearch.config.title, 'Competitor Research Tools');
 assert.equal(linkedResearch.config.contentLayout, 'boards', 'Vibecoding projects use the existing document reader.');
+assert.equal(linkedResearch.config.videoTimeline, true);
+assert.ok(Object.entries(configuration.projects).every(([id, config]) => id === 'competitor-research' || !config.videoTimeline), 'The new timeline is scoped to the research tool demo.');
 
 const navigationScrolls = [];
 const navigationSelections = [];
@@ -128,7 +130,7 @@ class Node {
     this.attributes = {};
     this.events = {};
     this.classList = { add() {}, remove() {} };
-    if (tag === 'video') { this.paused = true; this.plays = 0; this.pauses = 0; }
+    if (tag === 'video') { this.paused = true; this.plays = 0; this.pauses = 0; this.currentTime = 0; this.duration = NaN; }
   }
   append(...children) { this.children.push(...children); }
   addEventListener(type, callback) { this.events[type] = callback; }
@@ -212,6 +214,108 @@ toggle.events.click();
 assert.equal(video.paused, false, 'The user can play from a visible control below the visibility threshold.');
 control.setActive(false);
 assert.equal(video.paused, true, 'Leaving the viewport stops an explicitly resumed video too.');
+
+const timedBoard = rendering.createFeatureBoard(feature, linkedResearch.config);
+const timedFrame = timedBoard.children[1];
+const timedVideo = timedFrame.children[0];
+const timedControl = featureVideoControls.get(timedVideo);
+const timeline = timedFrame.children[2];
+assert.equal(timeline, timedControl.timeline);
+assert.equal(timeline.className, 'project-feature-video-timeline');
+const [currentTime, seek, totalTime] = timeline.children;
+assert.equal(seek.type, 'range');
+assert.equal(seek.attributes['aria-label'], 'Video progress · AI Search');
+assert.equal(currentTime.attributes['aria-hidden'], 'true');
+assert.equal(totalTime.attributes['aria-hidden'], 'true');
+assert.equal(seek.disabled, true, 'The timeline cannot seek before metadata is available.');
+assert.equal(totalTime.textContent, '--:--');
+timedVideo.duration = 125.4;
+timedVideo.events.loadedmetadata();
+assert.equal(seek.disabled, false);
+assert.equal(seek.max, '125.4');
+assert.equal(totalTime.textContent, '2:05');
+timedControl.setActive(true);
+const beforePlayingSeek = [timedVideo.plays, timedVideo.pauses];
+seek.value = '47.6';
+seek.events.input();
+assert.equal(timedVideo.currentTime, 47.6, 'The range can jump to an arbitrary point in the recording.');
+assert.equal(timedVideo.paused, false);
+assert.deepEqual([timedVideo.plays, timedVideo.pauses], beforePlayingSeek, 'Seeking does not call play or pause on a playing recording.');
+assert.equal(currentTime.textContent, '0:47');
+assert.equal(seek.attributes['aria-valuetext'], '0:47 / 2:05');
+timedControl.toggle();
+const beforePausedSeek = [timedVideo.plays, timedVideo.pauses];
+seek.value = '100.1';
+seek.events.change();
+assert.equal(timedVideo.currentTime, 100.1);
+assert.equal(timedVideo.paused, true, 'Seeking preserves a manually paused recording.');
+assert.deepEqual([timedVideo.plays, timedVideo.pauses], beforePausedSeek);
+seek.value = '200';
+seek.events.input();
+assert.equal(timedVideo.currentTime, 125.4, 'Out-of-range input is clamped to the duration.');
+seek.value = '-10';
+seek.events.change();
+assert.equal(timedVideo.currentTime, 0);
+seek.value = 'not-a-time';
+seek.events.input();
+assert.equal(timedVideo.currentTime, 0, 'Invalid input cannot corrupt currentTime.');
+for (const finish of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+  seek.events.pointerdown({ pointerId: 1, button: 0 });
+  seek.value = '64.7';
+  seek.events.input();
+  timedVideo.currentTime = 66;
+  timedVideo.events.timeupdate();
+  timedVideo.events.seeked();
+  assert.equal(seek.value, '64.7', 'Media events do not move the thumb away from the active drag.');
+  seek.events[finish]();
+  assert.equal(seek.value, '66', `${finish} ends scrubbing and resumes playback-progress updates.`);
+}
+seek.events.pointerdown({ pointerId: 1, button: 0 });
+seek.value = '42.3';
+seek.events.change();
+timedVideo.currentTime = 43;
+timedVideo.events.timeupdate();
+assert.equal(seek.value, '43', 'A committed change also ends the drag.');
+let timelineClickStopped = false;
+timeline.events.click({ stopPropagation() { timelineClickStopped = true; } });
+if (!timelineClickStopped) timedFrame.events.click({ target: seek });
+assert.equal(timelineClickStopped, true);
+assert.equal(timedVideo.paused, true, 'Clicking the seek bar cannot trigger the frame playback toggle.');
+assert.deepEqual([timedVideo.plays, timedVideo.pauses], beforePausedSeek);
+for (const invalidDuration of [NaN, Infinity, -1, 0]) {
+  timedVideo.duration = invalidDuration;
+  timedVideo.events.durationchange();
+  assert.equal(seek.disabled, true);
+  assert.equal(seek.max, '0');
+  seek.value = '12';
+  seek.events.input();
+  assert.equal(timedVideo.currentTime, 43, 'Unknown or invalid duration prevents seeking.');
+}
+timedVideo.duration = 3661;
+timedVideo.currentTime = 3601;
+timedVideo.events.loadedmetadata();
+assert.equal(seek.attributes['aria-valuetext'], '1:00:01 / 1:01:01');
+timedVideo.duration = NaN;
+timedVideo.events.emptied();
+assert.equal(seek.disabled, true);
+assert.equal(currentTime.textContent, '0:00');
+timedControl.destroy();
+assert.equal(seek.disabled, true);
+assert.deepEqual(Object.keys(seek.events), [], 'Closing removes drag and input listeners.');
+assert.deepEqual(Object.keys(timeline.events), []);
+for (const type of ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked', 'emptied']) {
+  assert.equal(timedVideo.events[type], undefined, `Closing removes the ${type} listener.`);
+}
+
+for (const [language, label] of [['en', 'Video progress'], ['zh-CN', '视频进度']]) {
+  const localized = vm.createContext({
+    document: { documentElement: { lang: language }, createElement: tag => new Node(tag) },
+    testVideo: new Node('video'),
+  });
+  vm.runInContext(source.slice(source.indexOf('  const isEnglish'), source.indexOf('  // Reader copy')) + functionsBetween('createFeatureVideoTimeline', 'function createFeatureVideoControl') + '\nglobalThis.timeline = createFeatureVideoTimeline(testVideo, "Demo");', localized);
+  assert.equal(localized.timeline.element.children[1].attributes['aria-label'], `${label} · Demo`);
+  localized.timeline.destroy();
+}
 
 const multiBoard = rendering.createFeatureBoard(multiFeature, { title: 'Bing App' });
 assert.equal(multiBoard.children.length, 4, 'A shared canvas has one background and three recording overlays.');
@@ -483,5 +587,5 @@ async function manifest(data) {
   await assert.rejects(manifest({ sections: [{ ...mixed, features: [{ ...feature, video: { ...feature.video, poster: 'https://example.test/poster.webp' } }] }] }), /invalid media/);
   await assert.rejects(manifest({ sections: [{ id: 'image', title: 'Image', features: [feature] }] }), /invalid sections/);
   await assert.rejects(manifest({ sections: [{ ...text, features: [] }] }), /invalid media/);
-  console.log('Passed: chapter top alignment and smooth/reduced-motion navigation, single/shared-canvas feature validation, responsive geometry, independent playback controls, persistent manual pause, blocked-play retry, close cleanup, mixed text manifests, hydration-safe links, and cross-tab deep-link focus restoration.');
+  console.log('Passed: chapter top alignment and smooth/reduced-motion navigation, single/shared-canvas feature validation, responsive geometry, independent playback controls, persistent manual pause, seek timelines with unchanged playback state and drag cleanup, blocked-play retry, close cleanup, mixed text manifests, hydration-safe links, and cross-tab deep-link focus restoration.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

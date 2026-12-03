@@ -103,6 +103,10 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
 .project-feature-video-frame .project-feature-video-toggle { position: absolute; z-index: 1; top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; transition: opacity .15s ease; box-shadow: 0 2px 8px #0000000d; }
 .project-feature-video-frame .project-feature-video-toggle[data-paused='true'],
 .project-dialog[data-dialog-input='keyboard'] .project-feature-video-frame:focus-within .project-feature-video-toggle { opacity: 1; pointer-events: auto; }
+.project-feature-video-timeline { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 12px; box-sizing: border-box; padding: 8px 16px; color: #fff; background: linear-gradient(transparent, #000c); cursor: default; }
+.project-feature-video-timeline .project-video-time { flex: none; min-width: 4ch; font: 500 12px/1.2 ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; user-select: none; }
+.project-feature-video-timeline .project-video-seek { flex: 1; min-width: 0; height: 24px; margin: 0; accent-color: #fff; cursor: pointer; }
+.project-feature-video-timeline .project-video-seek:disabled { opacity: .5; cursor: default; }
 @media (hover: hover) and (pointer: fine) {
   .project-feature-video-frame:hover .project-feature-video-toggle { opacity: 1; pointer-events: auto; }
 }

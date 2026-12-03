@@ -25,6 +25,7 @@
     playVideos: "Play all videos",
     pauseVideo: "Pause video",
     playVideo: "Play video",
+    videoProgress: "Video progress",
     portfolio: (title) => title + " portfolio",
     closePortfolio: (title) => "Close " + title + " portfolio",
     projectDirectory: (title) => title + " portfolio contents",
@@ -54,6 +55,7 @@
     playVideos: "播放全部视频",
     pauseVideo: "暂停视频",
     playVideo: "播放视频",
+    videoProgress: "视频进度",
     portfolio: (title) => title + " 作品集",
     closePortfolio: (title) => "关闭 " + title + " 作品集",
     projectDirectory: (title) => title + " 作品集目录",
@@ -131,6 +133,7 @@
       id: "competitor-research",
       title: "Competitor Research Tools",
       contentLayout: "boards",
+      videoTimeline: true,
     },
     delysium: {
       id: "delysium",
@@ -511,7 +514,89 @@
       : '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3" height="12" rx=".6"/><rect x="10" y="2" width="3" height="12" rx=".6"/></svg>';
   }
 
-  function createFeatureVideoControl(video, title) {
+  function createFeatureVideoTimeline(video, title) {
+    const element = document.createElement("div");
+    element.className = "project-feature-video-timeline";
+    const current = document.createElement("span");
+    const total = document.createElement("span");
+    [current, total].forEach((label) => {
+      label.className = "project-video-time";
+      label.setAttribute("aria-hidden", "true");
+    });
+    const seek = document.createElement("input");
+    seek.type = "range";
+    seek.className = "project-video-seek";
+    seek.min = "0";
+    seek.step = "0.1";
+    seek.setAttribute("aria-label", `${ui.videoProgress} · ${title}`);
+    element.append(current, seek, total);
+    let dragging = false;
+    const listeners = [];
+    const listen = (target, type, listener) => {
+      target.addEventListener(type, listener);
+      listeners.push([target, type, listener]);
+    };
+    const duration = () => Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    const clamp = (value, limit) => Number.isFinite(value) ? Math.min(limit, Math.max(0, value)) : 0;
+    const format = (value) => {
+      const seconds = Math.floor(value);
+      const minutes = Math.floor(seconds / 60);
+      const tail = String(seconds % 60).padStart(2, "0");
+      return minutes >= 60 ? `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:${tail}` : `${minutes}:${tail}`;
+    };
+    const sync = () => {
+      const limit = duration();
+      seek.disabled = !limit;
+      seek.max = String(limit);
+      if (!limit) dragging = false;
+      if (!dragging) seek.value = String(clamp(video.currentTime, limit));
+      current.textContent = format(clamp(Number(seek.value), limit));
+      total.textContent = limit ? format(limit) : "--:--";
+      seek.setAttribute("aria-valuetext", `${current.textContent} / ${total.textContent}`);
+    };
+    const seekToValue = () => {
+      const limit = duration();
+      const value = Number(seek.value);
+      if (!limit || !Number.isFinite(value) || !String(seek.value).trim()) {
+        dragging = false;
+        sync();
+        return;
+      }
+      const time = clamp(value, limit);
+      try {
+        video.currentTime = time;
+      } catch {
+        dragging = false;
+        sync();
+        return;
+      }
+      seek.value = String(time);
+      sync();
+    };
+    const finishDrag = () => { dragging = false; sync(); };
+    listen(seek, "pointerdown", (event) => {
+      if (seek.disabled || (event.button !== undefined && event.button !== 0)) return;
+      dragging = true;
+      try { seek.setPointerCapture?.(event.pointerId); } catch {}
+    });
+    listen(seek, "input", seekToValue);
+    listen(seek, "change", () => { seekToValue(); finishDrag(); });
+    ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach((type) => listen(seek, type, finishDrag));
+    listen(element, "click", (event) => event.stopPropagation());
+    ["loadedmetadata", "durationchange", "timeupdate", "seeked", "emptied"].forEach((type) => listen(video, type, sync));
+    sync();
+    return {
+      element,
+      destroy() {
+        listeners.forEach(([target, type, listener]) => target.removeEventListener(type, listener));
+        listeners.length = 0;
+        dragging = false;
+        seek.disabled = true;
+      },
+    };
+  }
+
+  function createFeatureVideoControl(video, title, videoTimeline = false) {
     let active = false;
     let userPaused = false;
     let playBlocked = false;
@@ -552,8 +637,10 @@
     video.addEventListener("play", update);
     video.addEventListener("pause", update);
     update();
+    const timeline = videoTimeline ? createFeatureVideoTimeline(video, title) : null;
     const control = {
       button,
+      timeline: timeline?.element,
       toggle,
       sync,
       setActive(next) {
@@ -561,6 +648,7 @@
         sync();
       },
       destroy() {
+        timeline?.destroy();
         active = false;
         ++playRequest;
         video.autoplay = false;
@@ -606,7 +694,9 @@
       videoFrame.style.height = `${height / data.height * 100}%`;
       videoFrame.style.borderRadius = `${radius / width * 100}% / ${radius / height * 100}%`;
       const video = createPortfolioVideo(videoData, videoFrame, title);
-      videoFrame.append(video, createFeatureVideoControl(video, title));
+      videoFrame.append(video, createFeatureVideoControl(video, title, config.videoTimeline));
+      const timeline = featureVideoControls.get(video).timeline;
+      if (timeline) videoFrame.append(timeline);
       videoFrame.addEventListener("click", (event) => {
         if (event.target?.closest?.("button")) return;
         featureVideoControls.get(video)?.toggle();
