@@ -8,6 +8,7 @@ Images and shared layout assets are reused unchanged.
 from copy import deepcopy
 from flight import json_text, transform_flight
 from html import escape, unescape
+from html.parser import HTMLParser
 import hashlib
 import json
 from pathlib import Path
@@ -102,6 +103,20 @@ def refresh_versions(source):
     return re.sub(r'(?<=")(/(?:scripts|styles)/[\w/-]+\.(?:js|css))(?:\?v=[^"\s]+)?', version, source)
 
 
+def project_reader_count(page):
+    """Count SSR reader triggers without counting embedded Flight data."""
+    class Readers(HTMLParser):
+        count = 0
+
+        def handle_starttag(self, tag, attributes):
+            if any(name == "data-project-open" for name, value in attributes):
+                self.count += 1
+
+    readers = Readers()
+    readers.feed(page)
+    return readers.count
+
+
 def rewrite_html(source, locale):
     if locale != "en":
         return source
@@ -157,8 +172,8 @@ if __name__ == "__main__":
     chinese = build(refresh_versions((ROOT / "index.html").read_text()), "zh")
     english = build(chinese, "en")
     for locale, page in (("zh", chinese), ("en", english)):
-        if page.count('class="project-trigger"') != 7:
-            raise ValueError(f"{locale}: expected seven project readers")
+        if project_reader_count(page) != 8:
+            raise ValueError(f"{locale}: expected eight SSR project readers with data-project-open")
     (ROOT / "index.html").write_text(chinese)
     (ROOT / "en/index.html").write_text(english)
     print("Built Chinese / and English /en/ with matching SSR, messages, and Flight data.")

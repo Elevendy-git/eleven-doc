@@ -65,7 +65,10 @@
     "通过像素风与交互叙事，回顾设计团队的探索、产品交付与工具创新。": "A pixel art retrospective of the design team’s exploration, product delivery, and tool building.",
     "打开 2025 年度回顾项目": "Open the 2025 Annual Review project",
     "2025 年度回顾的像素风互动页面": "Pixel art interactive page for the 2025 Annual Review",
-    "查看 Copilot Mac 详细内容": "View Copilot Mac project details"
+    "查看 Copilot Mac 详细内容": "View Copilot Mac project details",
+    "AI 工具 · 竞品研究": "AI Tool · Competitor Research",
+    "输入任意网站 URL，由 AI 自动探索关键交互并整理截图，快速生成可下载的竞品 UX 分析素材。": "An AI tool that explores websites, captures key UI flows, and packages organized screenshots into a downloadable ZIP.",
+    "查看 Competitor Research Tools 详细内容": "View Competitor Research Tools project details"
   },
   "experienceDescriptions": {
     "microsoft": "Designing product experiences for Bing App, Copilot Mac, and AI agents.",

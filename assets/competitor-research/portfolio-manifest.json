@@ -1,0 +1,41 @@
+{
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Competitor Research Tools",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "这是一款由 AI 驱动的竞品分析工具，能够自动探索任意网站的 UI 流程并整理截图，省去手动操作。输入 URL 后，AI 会规划探索路径、逐步完成关键交互，并将全部素材打包为可下载的 ZIP。无论是 SaaS、电商、媒体还是工具类网站，只需提供目标网址，几分钟内就能获得完整的 UX 拆解。"
+        ],
+        "en": [
+          "An AI-powered competitor analysis tool that automatically explores any website's UI flows and captures organized screenshots — no manual work needed. Enter a URL, and the AI plans the exploration, walks through key interactions, and packages everything into a downloadable ZIP. Works for any site: SaaS, e-commerce, media, or tools — bring your own target and get a full UX teardown in minutes."
+        ]
+      },
+      "features": [
+        {
+          "id": "competitor-research-demo",
+          "title": "Competitor Research Tools",
+          "src": "/assets/competitor-research/demo-poster.webp?v=1d86735d8604",
+          "width": 1792,
+          "height": 1080,
+          "video": {
+            "type": "video",
+            "src": "/assets/competitor-research/demo.mp4?v=3b1f1b19bbd6",
+            "poster": "/assets/competitor-research/demo-poster.webp?v=1d86735d8604",
+            "width": 1792,
+            "height": 1080,
+            "frame": {
+              "x": 0,
+              "y": 0,
+              "width": 1792,
+              "height": 1080,
+              "radius": 0,
+              "stroke": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

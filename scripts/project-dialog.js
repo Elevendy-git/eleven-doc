@@ -127,6 +127,11 @@
       title: "Copilot macOS UI Kit",
       contentLayout: "boards",
     },
+    "competitor-research": {
+      id: "competitor-research",
+      title: "Competitor Research Tools",
+      contentLayout: "boards",
+    },
     delysium: {
       id: "delysium",
       title: "Delysium",
@@ -885,21 +890,45 @@
     let finished = false;
     const isReady = () => !document.documentElement.classList.contains("is-booting") && !document.querySelector(".site-loader");
     const observer = new MutationObserver(ready);
+    const linkedTrigger = () => document.querySelector(`${triggerSelector}[data-project-open="${linked.config.id}"]`);
+    function open() {
+      scheduled = false;
+      if (finished || !isReady()) return;
+      // Selecting a tab may replace its cards; retain the current trigger for
+      // the dialog controller so closing can restore focus to a visible card.
+      const trigger = linkedTrigger();
+      if (!trigger || trigger.matches(":disabled")) return;
+      const panel = trigger.closest('[role="tabpanel"]');
+      if (panel?.hidden || panel?.getAttribute("aria-hidden") === "true") return;
+      finished = true;
+      observer.disconnect();
+      openPortfolio(linked.config, trigger, { detail: 0 }, linked.sectionId);
+    }
     function ready() {
       if (finished || scheduled || !isReady()) return;
       scheduled = true;
       // Wait until hydration has finished replacing the server-rendered cards.
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-        scheduled = false;
-        if (!isReady()) return;
-        const trigger = document.querySelector(`${triggerSelector}[data-project-open="${linked.config.id}"]`);
-        if (!trigger || trigger.matches(":disabled")) return;
-        finished = true;
-        observer.disconnect();
-        openPortfolio(linked.config, trigger, { detail: 0 }, linked.sectionId);
+        if (!isReady()) { scheduled = false; return; }
+        const trigger = linkedTrigger();
+        if (!trigger || trigger.matches(":disabled")) { scheduled = false; return; }
+        const panel = trigger.closest('[role="tabpanel"]');
+        const tab = (panel?.getAttribute("aria-labelledby") || "").split(/\s+/)
+          .filter(Boolean)
+          .map((id) => document.getElementById(id))
+          .find((element) => element?.getAttribute("role") === "tab" &&
+            (element.getAttribute("aria-controls") || "").split(/\s+/).includes(panel.id));
+        if (tab && tab.getAttribute("aria-selected") !== "true") {
+          tab.click();
+          // Give the tab's state update a frame to reveal its panel before
+          // showModal records page position and the return-focus target.
+          window.requestAnimationFrame(open);
+        } else {
+          open();
+        }
       }));
     }
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "hidden", "aria-hidden", "aria-selected"], childList: true, subtree: true });
     ready();
   }
 

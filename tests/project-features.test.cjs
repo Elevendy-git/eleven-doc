@@ -15,7 +15,9 @@ const feature = {
   },
 };
 const ui = { invalidMedia: 'invalid media', invalidSections: 'invalid sections', emptyPages: 'empty pages', pauseVideo: 'Pause video', playVideo: 'Play video', video: title => `${title} prototype demo`, portfolio: title => `${title} portfolio` };
-const validation = vm.createContext({ ui, URLSearchParams, projects: { 'bing-app': { id: 'bing-app' } } });
+const configuration = vm.createContext({ isEnglish: false });
+vm.runInContext(source.slice(source.indexOf('  const projects ='), source.indexOf('  const manifestCache =')) + '\nglobalThis.projects = projects;', configuration);
+const validation = vm.createContext({ ui, URLSearchParams, projects: configuration.projects });
 vm.runInContext(functionsBetween('validProjectAsset', 'async function getManifest') + functionsBetween('readPortfolioLink', 'function openLinkedPortfolio'), validation);
 validation.validateFeatureBoards([feature], 'bing-app');
 for (const mutate of [
@@ -71,6 +73,9 @@ assert.equal(validation.readPortfolioLink('?section=china-ai'), null);
 const linked = validation.readPortfolioLink('?project=bing-app&section=china-ai&unrelated=keep');
 assert.equal(linked.config.id, 'bing-app');
 assert.equal(linked.sectionId, 'china-ai');
+const linkedResearch = validation.readPortfolioLink('?project=competitor-research');
+assert.equal(linkedResearch.config.title, 'Competitor Research Tools');
+assert.equal(linkedResearch.config.contentLayout, 'boards', 'Vibecoding projects use the existing document reader.');
 
 const navigationScrolls = [];
 const navigationSelections = [];
@@ -271,7 +276,7 @@ const frames = [];
 let booting = true;
 let loader = true;
 let routeObserver;
-const hydratedTrigger = { matches: () => false };
+const hydratedTrigger = { matches: () => false, closest: () => null };
 const route = vm.createContext({
   triggerSelector: '[data-project-open]', location: { search: '?project=bing-app&section=china-ai' },
   readPortfolioLink: () => linked,
@@ -303,6 +308,112 @@ assert.equal(openings[0][3], 'china-ai');
 assert.equal(routeObserver.disconnected, true);
 routeObserver.callback();
 assert.equal(openings.length, 1, 'A linked portfolio opens only once.');
+
+// A linked card can belong to any tab, including one hidden during hydration.
+// Exercise the real dialog controller to check the return-focus target too.
+const researchFrames = [];
+const researchOpenings = [];
+const researchEvents = [];
+const rootClasses = new Set(['is-booting']);
+let researchLoader = true;
+let researchObserver;
+let researchTabSelected = false;
+let productsTabSelected = true;
+let focusedResearchTrigger;
+const researchPanel = {
+  id: 'panel-vibecoding', hidden: true,
+  getAttribute(name) {
+    if (name === 'aria-labelledby') return 'vibe-heading work-tab-vibecoding';
+    if (name === 'aria-hidden') return this.hidden ? 'true' : 'false';
+    return null;
+  },
+};
+function researchTrigger() {
+  return {
+    isConnected: true, matches: () => false,
+    closest: selector => selector === '[role="tabpanel"]' ? researchPanel : null,
+    focus() { focusedResearchTrigger = this; },
+  };
+}
+const staleResearchTrigger = researchTrigger();
+const freshResearchTrigger = researchTrigger();
+let currentResearchTrigger = staleResearchTrigger;
+const researchTab = {
+  getAttribute(name) {
+    return ({ role: 'tab', 'aria-controls': researchPanel.id, 'aria-selected': String(researchTabSelected) })[name] ?? null;
+  },
+  click() {
+    researchEvents.push('select-tab');
+    researchFrames.push(() => {
+      researchTabSelected = true;
+      productsTabSelected = false;
+      researchPanel.hidden = false;
+      staleResearchTrigger.isConnected = false;
+      currentResearchTrigger = freshResearchTrigger;
+      researchObserver.callback();
+    });
+  },
+};
+const researchModal = {
+  open: false, dataset: {}, events: {},
+  addEventListener(type, callback) { this.events[type] = callback; },
+  querySelector() { return { addEventListener() {} }; },
+  showModal() { this.open = true; researchEvents.push('open-modal'); },
+  close() { this.open = false; this.events.close(); },
+};
+let researchController;
+const researchRoute = vm.createContext({
+  triggerSelector: '[data-project-open]', location: { search: '?project=competitor-research' },
+  readPortfolioLink: () => linkedResearch,
+  openPortfolio: (...args) => { researchOpenings.push(args); researchController.open(args[1], args[2]); },
+  window: {
+    requestAnimationFrame: callback => researchFrames.push(callback),
+    scrollX: 0, scrollY: 400, scrollTo() {},
+  },
+  document: {
+    documentElement: { classList: {
+      contains: name => rootClasses.has(name),
+      add: name => rootClasses.add(name), remove: name => rootClasses.delete(name),
+    } },
+    querySelector(selector) {
+      if (selector === '.site-loader') return researchLoader;
+      if (selector === '[data-project-open][data-project-open="competitor-research"]') return currentResearchTrigger;
+      return null;
+    },
+    getElementById: id => id === 'work-tab-vibecoding' ? researchTab : { getAttribute: () => 'heading' },
+  },
+  MutationObserver: class {
+    constructor(callback) { this.callback = callback; researchObserver = this; }
+    observe() {} disconnect() { this.disconnected = true; }
+  },
+});
+vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../scripts/dialog-controller.js'), 'utf8'), researchRoute);
+researchController = researchRoute.window.createDialogController(researchModal, { className: 'project-dialog' });
+vm.runInContext(functionsBetween('openLinkedPortfolio', 'if (document.readyState'), researchRoute);
+researchRoute.openLinkedPortfolio();
+assert.equal(researchFrames.length, 0, 'Vibecoding links also wait for hydration and the loader.');
+rootClasses.delete('is-booting');
+researchObserver.callback();
+assert.equal(researchFrames.length, 0);
+researchLoader = false;
+researchObserver.callback();
+researchFrames.shift()();
+researchFrames.shift()();
+assert.deepEqual(researchEvents, ['select-tab']);
+assert.equal(researchModal.open, false, 'The hidden tab is selected before opening the dialog.');
+researchFrames.shift()();
+assert.equal(researchOpenings.length, 0, 'Tab updates can replace the SSR card before the dialog captures its trigger.');
+researchFrames.shift()();
+assert.deepEqual(researchEvents, ['select-tab', 'open-modal']);
+assert.equal(researchOpenings.length, 1);
+assert.equal(researchOpenings[0][1], freshResearchTrigger, 'The controller receives the current connected card for focus restoration.');
+assert.equal(researchObserver.disconnected, true);
+researchModal.close();
+assert.equal(focusedResearchTrigger, freshResearchTrigger, 'Closing a deep-linked Vibecoding project restores focus to its visible card.');
+assert.equal(researchTabSelected, true);
+assert.equal(productsTabSelected, false, 'Closing the reader keeps the originating tab selected.');
+researchObserver.callback();
+assert.equal(researchOpenings.length, 1, 'Closing the reader cannot reopen the deep link.');
 
 async function manifest(data) {
   const context = vm.createContext({
@@ -372,5 +483,5 @@ async function manifest(data) {
   await assert.rejects(manifest({ sections: [{ ...mixed, features: [{ ...feature, video: { ...feature.video, poster: 'https://example.test/poster.webp' } }] }] }), /invalid media/);
   await assert.rejects(manifest({ sections: [{ id: 'image', title: 'Image', features: [feature] }] }), /invalid sections/);
   await assert.rejects(manifest({ sections: [{ ...text, features: [] }] }), /invalid media/);
-  console.log('Passed: chapter top alignment and smooth/reduced-motion navigation, single/shared-canvas feature validation, responsive geometry, independent playback controls, persistent manual pause, blocked-play retry, close cleanup, mixed text manifests, and hydration-safe links.');
+  console.log('Passed: chapter top alignment and smooth/reduced-motion navigation, single/shared-canvas feature validation, responsive geometry, independent playback controls, persistent manual pause, blocked-play retry, close cleanup, mixed text manifests, hydration-safe links, and cross-tab deep-link focus restoration.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

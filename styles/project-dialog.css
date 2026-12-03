@@ -90,7 +90,8 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
 .has-intro-media .project-text-content { min-height: 0; padding: 64px 0 40px; }
 .has-intro-media .project-portfolio-page + .project-portfolio-page { margin-top: 16px; }
 .project-feature-board { isolation: isolate; }
-.project-feature-board[data-feature-id="tasks-slides-flow"] { overflow: hidden; border-radius: 12px; }
+.project-feature-board[data-feature-id="tasks-slides-flow"],
+.project-feature-board[data-feature-id="competitor-research-demo"] { overflow: hidden; border-radius: 12px; }
 .project-feature-board[data-feature-id="tasks-slides-flow"] .project-portfolio-video { object-fit: fill; }
 .project-portfolio-section[data-section-id="figma-make-template"] .project-portfolio-page { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1728 / 1117; padding: 4.63%; overflow: hidden; border-radius: 12px; background: #f3f3f0; }
 .project-portfolio-section[data-section-id="figma-make-template"] .project-portfolio-page img { min-width: 0; border-radius: 8px; }
