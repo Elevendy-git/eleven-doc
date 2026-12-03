@@ -1,7 +1,18 @@
 {
+  "groups": [
+    {
+      "id": "task",
+      "title": "Task"
+    },
+    {
+      "id": "chat",
+      "title": "Chat"
+    }
+  ],
   "sections": [
     {
       "id": "tasks",
+      "group": "task",
       "title": "Supersonic for Mac (Tasks)",
       "type": "text",
       "paragraphs": {
@@ -39,6 +50,7 @@
     },
     {
       "id": "figma-make-template",
+      "group": "chat",
       "title": "Copilot for Mac – Figma Make Template (v1.1)",
       "type": "text",
       "paragraphs": {
@@ -59,6 +71,7 @@
     },
     {
       "id": "deep-research",
+      "group": "chat",
       "title": "Deep Research",
       "type": "text",
       "paragraphs": {
@@ -79,6 +92,7 @@
     },
     {
       "id": "see-my-thinking",
+      "group": "chat",
       "title": "See My Thinking",
       "type": "text",
       "paragraphs": {
@@ -99,6 +113,7 @@
     },
     {
       "id": "connectivity-management",
+      "group": "chat",
       "title": "Connectivity Management",
       "type": "text",
       "paragraphs": {
@@ -124,6 +139,7 @@
     },
     {
       "id": "settings-v2",
+      "group": "chat",
       "title": "Settings V2",
       "type": "text",
       "paragraphs": {
