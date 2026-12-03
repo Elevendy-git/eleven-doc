@@ -58,6 +58,26 @@
       ]
     },
     {
+      "id": "deep-research",
+      "title": "Deep Research",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "Deep Research 是一项核心功能，也是用户呼声很高的需求。它在 CMC 上从 C2 开始推进，历经多轮迭代和团队交接，目前尚无单一 Figma 文件能够完整覆盖端到端体验。我们梳理了线上产品体验，并与 CMC 的产品经理和设计师对齐，正以预发布版本为设计基线，为 Mac 带来更完善的体验。"
+        ],
+        "en": [
+          "Deep Research is a core, highly requested feature. On CMC, it began in C2 and has gone through multiple iterations and team transitions, and there is currently no single Figma that reflects the full end-to-end experience. We reviewed the live product, aligned with CMC PMs and designers, and are bringing an improved Mac experience by designing from the staged version as the baseline."
+        ]
+      },
+      "pages": [
+        {
+          "src": "/assets/copilot-mac/deep-research-overview.webp?v=4591da92573b",
+          "width": 1728,
+          "height": 1117
+        }
+      ]
+    },
+    {
       "id": "see-my-thinking",
       "title": "See My Thinking",
       "type": "text",
