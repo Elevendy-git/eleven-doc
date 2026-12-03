@@ -4,6 +4,7 @@ __pycache__/
 
 # Local exports, screenshots, and other working files.
 work/**
+/output/
 
 # Generated GitHub Pages website.
 _site/
