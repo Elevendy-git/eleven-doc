@@ -78,6 +78,9 @@ assert.equal(linkedResearch.config.title, 'Competitor Research Tools');
 assert.equal(linkedResearch.config.contentLayout, 'boards', 'Vibecoding projects use the existing document reader.');
 assert.equal(linkedResearch.config.videoTimeline, true);
 assert.ok(Object.entries(configuration.projects).every(([id, config]) => id === 'competitor-research' || !config.videoTimeline), 'The new timeline is scoped to the research tool demo.');
+assert.equal(configuration.projects['copilot-mac'].singleGroup, true);
+assert.equal(configuration.projects['copilot-mac'].singleSection, undefined, 'Copilot has grouped pages rather than a separate page for every chapter.');
+assert.equal(configuration.projects['bing-app'].singleSection, true);
 
 const navigationScrolls = [];
 const navigationSelections = [];
@@ -215,6 +218,124 @@ assert.equal(video.paused, false, 'The user can play from a visible control belo
 control.setActive(false);
 assert.equal(video.paused, true, 'Leaving the viewport stops an explicitly resumed video too.');
 
+// Measure offsets from the currently visible siblings, as browser layout does.
+class ReaderNode extends Node {
+  constructor(tag) {
+    super(tag);
+    this.hidden = false;
+    this.classList.toggle = () => {};
+  }
+  append(...children) { children.forEach(child => { child.parent = this; }); super.append(...children); }
+  replaceChildren(...children) { this.children = []; this.append(...children); }
+  removeAttribute(name) { delete this.attributes[name]; }
+  getAttribute(name) { return this.attributes[name]; }
+  querySelectorAll(selector) {
+    const matches = child => selector === 'video' ? child.tagName === 'video'
+      : selector === '[data-project-section]' ? child.dataset.projectSection !== undefined
+      : selector.startsWith('#') ? child.id === selector.slice(1)
+      : child.className?.split(' ').includes(selector.slice(1));
+    return this.children.flatMap(child => [...(matches(child) ? [child] : []), ...(child.querySelectorAll?.(selector) || [])]);
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0]; }
+  get offsetTop() { return this.hidden ? 0 : 48 + this.parent.children.filter(child => !child.hidden).indexOf(this) * 1000; }
+  get scrollHeight() { return this.querySelectorAll('.project-portfolio-section').filter(section => !section.hidden).length * 1000 + 96; }
+}
+const groupedPortfolio = {
+  groups: [{ id: 'task', title: 'Task' }, { id: 'chat', title: 'Chat' }],
+  sections: ['tasks', 'figma-make-template', 'deep-research', 'see-my-thinking', 'connectivity-management', 'settings-v2'].map((id, index) => ({
+    id, group: index ? 'chat' : 'task', title: id, type: 'text',
+  })),
+};
+function reader(config, initialId, data = groupedPortfolio) {
+  const viewer = new ReaderNode('viewer');
+  viewer.scrollTop = 0;
+  viewer.clientHeight = 800;
+  const scrolls = [];
+  viewer.scrollTo = options => { scrolls.push(options); viewer.scrollTop = options.top; };
+  const mobileDirectory = new ReaderNode('select');
+  const directory = new ReaderNode('nav');
+  let reduced = false;
+  const context = vm.createContext({
+    project: config, manifest: null, viewer, directory, mobileDirectory, featureVideoControls, videoRows: new Map(),
+    document: { createElement: tag => new ReaderNode(tag) },
+    dialog: { querySelector: () => ({}) }, configureDialog() {},
+    sectionTitle: (project, section) => section.title,
+    createPortfolioText: () => new ReaderNode('copy'), observePortfolioVideos() {},
+    matchMedia: () => ({ matches: reduced }),
+  });
+  vm.runInContext(functionsBetween('setActiveSection', 'function createDialog') + functionsBetween('renderPortfolio', 'async function loadPortfolio'), context);
+  context.renderPortfolio(data, config, initialId);
+  return {
+    context, viewer, mobileDirectory, scrolls,
+    sections: () => viewer.querySelectorAll('.project-portfolio-section'),
+    visible: () => viewer.querySelectorAll('.project-portfolio-section').filter(section => !section.hidden).map(section => section.dataset.sectionId),
+    setReducedMotion(value) { reduced = value; },
+  };
+}
+const copilotConfig = configuration.projects['copilot-mac'];
+const grouped = reader(copilotConfig);
+assert.deepEqual(grouped.visible(), ['tasks'], 'The Task page initially contains only Supersonic.');
+const taskSection = grouped.sections()[0];
+const taskVideo = new Node('video');
+taskVideo.closest = selector => selector === '.project-portfolio-section[hidden]' && taskSection.hidden ? taskSection : null;
+taskSection.append(taskVideo);
+rendering.createFeatureVideoControl(taskVideo, 'Tasks');
+const taskControl = featureVideoControls.get(taskVideo);
+taskControl.setActive(true);
+assert.equal(taskVideo.paused, false);
+grouped.context.goToSection('deep-research');
+assert.deepEqual(grouped.visible(), groupedPortfolio.sections.slice(1).map(section => section.id), 'Selecting a Chat subchapter reveals all five Chat sections together.');
+assert.equal(grouped.scrolls.at(-1).top, 1048, 'The destination offset is measured after hiding Task and revealing Chat.');
+assert.equal(grouped.scrolls.at(-1).behavior, 'smooth');
+assert.equal(taskVideo.paused, true, 'Changing pages immediately pauses the now-hidden Task recording.');
+assert.equal(taskVideo.autoplay, false);
+grouped.context.goToSection('figma-make-template');
+assert.equal(grouped.scrolls.at(-1).top, 0, 'The first Chat subchapter retains the complete top inset.');
+grouped.viewer.scrollTop = 2090;
+grouped.context.updateActiveFromScroll();
+assert.equal(grouped.mobileDirectory.value, 'see-my-thinking', 'Scroll tracking ignores the hidden Task offset and follows visible Chat chapters.');
+assert.equal(taskSection.hidden, true);
+const chatVideo = new Node('video');
+grouped.sections()[1].append(chatVideo);
+chatVideo.play();
+chatVideo.autoplay = true;
+grouped.context.goToSection('tasks');
+assert.deepEqual(grouped.visible(), ['tasks']);
+assert.equal(grouped.scrolls.at(-1).top, 0);
+assert.equal(chatVideo.paused, true, 'Uncontrolled video in a hidden page is paused immediately too.');
+assert.equal(chatVideo.autoplay, false);
+taskControl.setActive(true);
+taskControl.toggle();
+grouped.context.goToSection('figma-make-template');
+grouped.context.goToSection('tasks');
+taskControl.setActive(true);
+assert.equal(taskVideo.paused, true, 'A manual pause survives switching pages away and back.');
+grouped.setReducedMotion(true);
+grouped.context.goToSection('settings-v2');
+assert.equal(grouped.scrolls.at(-1).top, 4048);
+assert.equal(grouped.scrolls.at(-1).behavior, 'instant');
+taskControl.destroy();
+
+const linkedChat = reader(copilotConfig, 'figma-make-template');
+assert.equal(linkedChat.visible().length, 5);
+assert.equal(linkedChat.sections()[0].hidden, true, 'A Chat deep link starts on the Chat page.');
+assert.equal(linkedChat.scrolls.at(-1).top, 0, 'A deep link to the first Chat chapter does not skip the top inset.');
+const linkedChatChapter = reader(copilotConfig, 'deep-research');
+assert.equal(linkedChatChapter.visible().length, 5);
+assert.equal(linkedChatChapter.scrolls.at(-1).top, 1048);
+assert.equal(linkedChatChapter.scrolls.at(-1).behavior, 'instant');
+const continuous = reader(configuration.projects['copilot-macos-ui-kit']);
+assert.equal(continuous.visible().length, 6, 'Other projects keep continuous documents.');
+continuous.context.goToSection('figma-make-template');
+assert.equal(continuous.scrolls.at(-1).top, 1048, 'A group label does not create pages for projects without singleGroup.');
+const bingData = { groups: groupedPortfolio.groups, sections: ['global', 'china-fre', 'china-ai'].map((id, index) => ({ id, group: index ? 'chat' : 'task', title: id, type: 'text' })) };
+const bingPages = reader(configuration.projects['bing-app'], 'china-ai', bingData);
+assert.deepEqual(bingPages.visible(), ['china-ai'], 'Bing still has one section per page.');
+assert.equal(bingPages.scrolls.at(-1).top, 0);
+bingPages.context.goToSection('china-fre');
+assert.deepEqual(bingPages.visible(), ['china-fre']);
+assert.equal(bingPages.scrolls.at(-1).top, 0);
+
 const timedBoard = rendering.createFeatureBoard(feature, linkedResearch.config);
 const timedFrame = timedBoard.children[1];
 const timedVideo = timedFrame.children[0];
@@ -345,7 +466,7 @@ assert.ok(multiVideos.every(item => item.paused));
 assert.ok(multiFrames.every(item => item.children[1].events.click === undefined));
 
 const videos = [0, 1, 2, 3].map(() => ({
-  plays: 0, pauses: 0, closest() { return null; },
+  plays: 0, pauses: 0, closest(selector) { return selector === '.project-portfolio-section[hidden]' && this.hiddenSection ? {} : null; },
   play() { this.plays++; return Promise.resolve(); }, pause() { this.pauses++; },
 }));
 const observers = [];
@@ -368,6 +489,10 @@ assert.equal(videos[0].autoplay, true);
 observers[0].callback([{ target: videos[0], isIntersecting: false, intersectionRatio: 0 }]);
 assert.equal(videos[0].pauses, 1);
 assert.equal(videos[0].autoplay, false);
+videos[3].hiddenSection = true;
+observers[0].callback([{ target: videos[3], isIntersecting: true, intersectionRatio: 1 }]);
+assert.equal(videos[3].plays, 0, 'A queued visibility callback cannot start a hidden page video.');
+assert.equal(videos[3].autoplay, false);
 dialog.open = false;
 observers[0].callback([{ target: videos[1], isIntersecting: true, intersectionRatio: 1 }]);
 assert.equal(videos[1].plays, 0, 'A queued observer callback cannot start playback after close.');
@@ -587,5 +712,5 @@ async function manifest(data) {
   await assert.rejects(manifest({ sections: [{ ...mixed, features: [{ ...feature, video: { ...feature.video, poster: 'https://example.test/poster.webp' } }] }] }), /invalid media/);
   await assert.rejects(manifest({ sections: [{ id: 'image', title: 'Image', features: [feature] }] }), /invalid sections/);
   await assert.rejects(manifest({ sections: [{ ...text, features: [] }] }), /invalid media/);
-  console.log('Passed: chapter top alignment and smooth/reduced-motion navigation, single/shared-canvas feature validation, responsive geometry, independent playback controls, persistent manual pause, seek timelines with unchanged playback state and drag cleanup, blocked-play retry, close cleanup, mixed text manifests, hydration-safe links, and cross-tab deep-link focus restoration.');
+  console.log('Passed: chapter top alignment, grouped Task/Chat pages and deep links, smooth/reduced-motion navigation, single/shared-canvas feature validation, responsive geometry, hidden-page playback prevention, persistent manual pause, seek timelines with unchanged playback state and drag cleanup, blocked-play retry, close cleanup, mixed text manifests, hydration-safe links, and cross-tab deep-link focus restoration.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

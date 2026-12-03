@@ -123,6 +123,7 @@
       id: "copilot-mac",
       title: "Copilot Mac",
       contentLayout: "boards",
+      singleGroup: true,
     },
     "copilot-macos-ui-kit": {
       id: "copilot-macos-ui-kit",
@@ -195,7 +196,7 @@
     if (!videos.length) return;
     videoObserver = new IntersectionObserver((entries) => {
       entries.forEach(({ target: video, isIntersecting, intersectionRatio }) => {
-        const active = dialog.open && viewer.contains(video) && isIntersecting && intersectionRatio >= .5;
+        const active = dialog.open && viewer.contains(video) && !video.closest(".project-portfolio-section[hidden]") && isIntersecting && intersectionRatio >= .5;
         const control = featureVideoControls.get(video);
         if (control) {
           control.setActive(active);
@@ -214,9 +215,17 @@
   function setActiveSection(id, restartVideos = false) {
     const section = manifest?.sections.find((item) => item.id === id);
     if (!section) return;
-    if (project.singleSection) {
+    if (project.singleSection || project.singleGroup) {
       viewer.querySelectorAll(".project-portfolio-section").forEach((panel) => {
-        panel.hidden = panel.dataset.sectionId !== id;
+        const wasHidden = panel.hidden;
+        panel.hidden = project.singleSection ? panel.dataset.sectionId !== id : panel.dataset.projectGroup !== section.group;
+        if (panel.hidden && !wasHidden) {
+          panel.querySelectorAll("video").forEach((video) => {
+            const control = featureVideoControls.get(video);
+            if (control) control.setActive(false);
+            else { video.autoplay = false; video.pause(); }
+          });
+        }
       });
     }
     directory.querySelectorAll("[data-project-section]").forEach((button) => {
@@ -231,7 +240,7 @@
 
   function updateActiveFromScroll() {
     if (!manifest || project.singleSection || viewer.getAttribute("aria-busy") === "true") return;
-    const sections = viewer.querySelectorAll(".project-portfolio-section");
+    const sections = Array.from(viewer.querySelectorAll(".project-portfolio-section")).filter((section) => !section.hidden);
     let active = sections[0];
     // Allow for fractional image heights at the exact chapter boundary.
     for (const section of sections) {
@@ -247,21 +256,19 @@
 
   function goToSection(id) {
     const target = viewer.querySelector("#project-section-" + id);
-    if (!target) return;
+    const section = manifest?.sections.find((item) => item.id === id);
+    if (!target || !section) return;
     const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-    if (project.singleSection) {
-      setActiveSection(id, true);
-      viewer.scrollTo({ top: 0, left: 0, behavior });
-      return;
-    }
-    // The first chapter includes the document's top inset, just like opening it.
-    const top = id === manifest.sections[0].id ? 0 : target.offsetTop;
+    // Reveal the destination page before measuring its chapter offsets.
+    setActiveSection(id, true);
+    const first = project.singleGroup ? manifest.sections.find((item) => item.group === section.group) : manifest.sections[0];
+    // Each page's first chapter includes the complete document top inset.
+    const top = project.singleSection || section === first ? 0 : target.offsetTop;
     viewer.scrollTo({
       top,
       left: 0,
       behavior,
     });
-    setActiveSection(id, true);
   }
 
   function createDialog() {
@@ -801,6 +808,7 @@
   function renderPortfolio(data, config, initialSectionId) {
     manifest = data;
     configureDialog(config, typeof data.period === "string" ? data.period.trim() : config.period || "");
+    const initialSection = data.sections.find((section) => section.id === initialSectionId) || data.sections[0];
     directory.replaceChildren();
     mobileDirectory.replaceChildren();
     const pages = document.createElement("div");
@@ -844,7 +852,8 @@
       section.className = "project-portfolio-section";
       section.id = "project-section-" + item.id;
       section.dataset.sectionId = item.id;
-      section.hidden = config.singleSection && index !== 0;
+      if (item.group !== undefined) section.dataset.projectGroup = item.group;
+      section.hidden = config.singleSection ? item.id !== initialSection.id : config.singleGroup ? item.group !== initialSection.group : false;
       section.setAttribute("aria-label", chapterTitle);
       if (item.type === "component") {
         const component = window.createToastShowcase({ isEnglish });
@@ -917,9 +926,9 @@
     dialog.querySelector(".project-dialog-mobile-nav").hidden = false;
     viewer.setAttribute("aria-busy", "false");
     viewer.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    const initialSection = data.sections.find((section) => section.id === initialSectionId) || data.sections[0];
     setActiveSection(initialSection.id);
-    if (!config.singleSection && initialSection !== data.sections[0]) {
+    const first = config.singleGroup ? data.sections.find((section) => section.group === initialSection.group) : data.sections[0];
+    if (!config.singleSection && initialSection !== first) {
       viewer.scrollTo({ top: viewer.querySelector("#project-section-" + initialSection.id).offsetTop, left: 0, behavior: "instant" });
     }
     observePortfolioVideos();
