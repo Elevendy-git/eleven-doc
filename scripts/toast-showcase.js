@@ -5,7 +5,7 @@
   // Class / Wrap Text map to the Figma component set. Optional slots map to
   // .Toast notification Base, shared by the preview and every variant.
   const classes = [
-    { id: "feature", name: "Feature Discovery", title: "Explore A face to talk to", description: "Start a Voice conversation to see my new look.", image: "feature.png", action: "Explore", dismiss: true, width: 464, galleryWrap: true },
+    { id: "feature", name: "Feature Discovery", title: "Explore A face to talk to", description: "Start a Voice conversation to see my new look.", image: "feature-discovery.png", action: "Explore", dismiss: true, width: 464, galleryWrap: true },
     { id: "podcast", name: "Podcast", title: "New podcast ready", description: "The secret lives of house cats.", image: "podcast.jpg", action: "Listen", dismiss: true, galleryWrap: false },
     { id: "survey", name: "Survey", title: "We'd love your feedback", description: "Take a short survey to help us improve Copilot for Mac.", image: "survey.png", action: "Start survey", dismiss: true, wraps: [false], galleryWrap: false },
     { id: "research", name: "Research", title: "New research ready", description: "I just finished the research you asked for—let’s dive in!", action: "Go to report", dismiss: true, galleryWrap: true },
@@ -52,7 +52,7 @@
       const slot = node("div", "copilot-toast-image");
       const crop = node("div", "copilot-toast-image-crop");
       if (preset.id === "survey") crop.classList.add("is-survey");
-      crop.append(image(preset.image || "feature.png", "copilot-toast-thumbnail", 64, 64, lazy));
+      crop.append(image(preset.image || "feature-discovery.png", "copilot-toast-thumbnail", 64, 64, lazy));
       slot.append(crop);
       toast.append(slot);
     }

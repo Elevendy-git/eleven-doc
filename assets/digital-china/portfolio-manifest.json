@@ -4,21 +4,21 @@
     {
       "id": "overview-and-system",
       "title": "项目概览与设计规范",
-      "src": "/assets/digital-china/frame-01-2x.webp",
+      "src": "/assets/digital-china/overview-design-guidelines.webp",
       "width": 2560,
       "height": 7200
     },
     {
       "id": "website-design",
       "title": "官网页面设计",
-      "src": "/assets/digital-china/frame-02-2x.png",
+      "src": "/assets/digital-china/website-pages.png",
       "width": 2560,
       "height": 17086
     },
     {
       "id": "ai-content",
       "title": "AI 内容生成",
-      "src": "/assets/digital-china/frame-03-2x.webp",
+      "src": "/assets/digital-china/ai-generated-content.webp",
       "width": 2560,
       "height": 1440
     }

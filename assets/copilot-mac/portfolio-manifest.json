@@ -16,24 +16,69 @@
         {
           "id": "tasks-slides-flow",
           "title": "Supersonic for Mac (Tasks)",
-          "src": "/assets/copilot-mac/features/copilot-mac-tasks-poster.webp?v=2cad0c35b4ce",
+          "src": "/assets/copilot-mac/features/copilot-mac-tasks-poster.webp?v=368f69105dc8",
           "width": 1728,
-          "height": 1116,
+          "height": 1117,
           "video": {
             "type": "video",
             "src": "/assets/copilot-mac/features/copilot-mac-tasks.mp4?v=06df04826440",
-            "poster": "/assets/copilot-mac/features/copilot-mac-tasks-poster.webp?v=2cad0c35b4ce",
+            "poster": "/assets/copilot-mac/features/copilot-mac-tasks-poster.webp?v=368f69105dc8",
             "width": 1728,
             "height": 1116,
             "frame": {
               "x": 0,
               "y": 0,
               "width": 1728,
-              "height": 1116,
+              "height": 1117,
               "radius": 0,
               "stroke": 0
             }
           }
+        }
+      ]
+    },
+    {
+      "id": "see-my-thinking",
+      "title": "See My Thinking",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "当用户选择“See My Thinking”时，精心设计的右侧面板随即展开，更深入地呈现 Copilot 的思考过程。面板通过叙述性说明、结构化表格、代码片段和可下载文件，清晰、详尽地呈现每次回复背后的推理过程。"
+        ],
+        "en": [
+          "When users select See My Thinking, a refined right-side panel opens to reveal Copilot’s reasoning process in greater depth. From narrative explanations and structured tables to code snippets and downloadable files, the panel presents a transparent and richly detailed representation of the reasoning behind every response."
+        ]
+      },
+      "pages": [
+        {
+          "src": "/assets/copilot-mac/see-my-thinking.webp?v=403fa3752d3d",
+          "width": 1728,
+          "height": 1117
+        }
+      ]
+    },
+    {
+      "id": "connectivity-management",
+      "title": "Connectivity Management",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "为带来更流畅、减少打扰的体验，Copilot 不再在网络断开时立即弹出错误提示，而是仅在用户执行相关操作时反馈连接状态，让提示在真正需要时出现。同时，消息发送失败时会在对话中显示行内失败提示，在保持交互流程连贯的同时，提供清晰、符合上下文的指引。"
+        ],
+        "en": [
+          "To create a more seamless and unobtrusive experience, Copilot no longer triggers error toasts upon network loss. Instead, connectivity toasts now surface only in response to meaningful user actions, ensuring feedback appears precisely when it matters. We’ve also introduced an inline failure indicator for unsuccessful message sends, providing clear, contextual guidance while preserving the flow of interaction."
+        ]
+      },
+      "pages": [
+        {
+          "src": "/assets/copilot-mac/connectivity-overview.webp?v=1f7b79329cf4",
+          "width": 1728,
+          "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/connectivity-feedback-flow.webp?v=670d3ada0e1d",
+          "width": 2714,
+          "height": 1294
         }
       ]
     },

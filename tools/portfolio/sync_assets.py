@@ -7,6 +7,13 @@ Usage (the bundled Codex Python includes Pillow):
 
 The JSON plan contains slug, title, source_dir, sections and optional period.
 Each section contains id, title and frames (a list of source PNG filenames).
+Optional asset_names maps source PNG filenames from sections to output stems,
+for example {"Frame 42.png": "search-results-overview"}. Stems use lowercase
+letters, digits and single hyphens, without an extension, and must be unique.
+Without an override, the first section using a frame supplies its id (with
+underscores normalized to hyphens); multi-image sections append -01, -02, etc.
+The stem cover is reserved for the card cover, so a single-frame section with
+that id defaults to cover-01. Cover-only processing does not use asset_names.
 Optional cover contains frame and box [left, top, right, bottom]. Paths in
 source_dir are relative to the plan file unless an absolute path is supplied.
 cover.padding_after_export can contain top, bottom, left and right padding.
@@ -32,6 +39,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+ASSET_STEM = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 WEBP_MAX_DIMENSION = 16383
 
 
@@ -74,6 +82,34 @@ def validate_plan(plan: dict) -> list[str]:
     if "frame" in cover:
         png_filename(cover["frame"])
     return frames
+
+
+def full_image_stems(plan: dict, frames: list[str]) -> dict[str, str]:
+    """Resolve each source frame once, independently of image processing."""
+    overrides = plan.get("asset_names", {})
+    if not isinstance(overrides, dict):
+        raise ValueError("asset_names must be an object mapping source PNG filenames to output stems")
+    unknown = set(overrides) - set(frames)
+    if unknown:
+        raise ValueError(f"asset_names refers to unknown source frames: {sorted(unknown, key=repr)!r}")
+    for filename, stem in overrides.items():
+        if not isinstance(stem, str) or not ASSET_STEM.fullmatch(stem):
+            raise ValueError(f"asset_names[{filename!r}] must be a lowercase hyphenated stem without an extension")
+    stems = {}
+    used = {"cover": "the generated card cover"}
+    for section in plan["sections"]:
+        base = re.sub(r"[-_]+", "-", section["id"]).rstrip("-")
+        multiple = len(section["frames"]) > 1
+        for index, filename in enumerate(section["frames"], 1):
+            if filename in stems:
+                continue
+            default = f"{base}-{index:02}" if multiple or base == "cover" else base
+            stem = overrides.get(filename, default)
+            if stem in used:
+                raise ValueError(f"Output stem {stem!r} is shared by {used[stem]!r} and {filename!r}; use asset_names to disambiguate")
+            used[stem] = filename
+            stems[filename] = stem
+    return stems
 
 
 def copy_original(source: Path, destination: Path) -> None:
@@ -259,15 +295,16 @@ def process_plan(plan_path: Path, cover_only: bool = False) -> None:
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print(json.dumps(dict(project=plan["slug"], cover_only=True, cover=cover), ensure_ascii=False), flush=True)
         return
+    stems = full_image_stems(plan, frames)
     required = set(frames) | {plan.get("cover", {}).get("frame", frames[0])}
     for filename in required:
         if not (source_dir / filename).is_file():
             raise FileNotFoundError(source_dir / filename)
     image_specs, verification = {}, []
-    for index, filename in enumerate(frames, 1):
+    for filename in frames:
         copy_original(source_dir / filename, originals / filename)
         image = load_png(originals / filename)
-        target, opaque = save_full_image(image, assets / f"frame-{index:02}-2x")
+        target, opaque = save_full_image(image, assets / stems[filename])
         image_specs[filename] = dict(src=f"/assets/{plan['slug']}/{target.name}", width=image.width, height=image.height)
         verification.append(dict(frame=filename, **image_specs[filename], bytes=target.stat().st_size,
                                  opaque=opaque, pixels_identical=True))
