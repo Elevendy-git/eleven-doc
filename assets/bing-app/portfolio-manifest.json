@@ -5,6 +5,32 @@
   ],
   "sections": [
     {
+      "id": "skin-rewards-homepage",
+      "group": "global",
+      "title": "Bing app SKIN Project - Rewards-focused homepage",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "SKIN 项目探索根据用户意图与获客来源，为 Bing 提供差异化的应用体验。本阶段聚焦为 Android 用户打造以 Rewards 为核心的首页，同时保留必要的搜索与商业变现能力。目标是在 C4 结束前交付可供开发落地的概念验证原型（POC），并评估其提升 Rewards 驱动型用户参与度与留存率的潜力。"
+        ],
+        "en": [
+          "The SKIN project explores how Bing can offer different app experiences based on user intent and acquisition source. This phase focuses on creating a Rewards-first homepage for Android users while preserving essential search and monetization capabilities. The goal is to deliver a code-ready POC by the end of C4 and evaluate its potential to improve engagement and retention among Rewards-motivated users."
+        ]
+      },
+      "pages": [
+        {
+          "src": "/assets/bing-app/skin-rewards-homepage-light.webp?v=8c256c226506",
+          "width": 2560,
+          "height": 1440
+        },
+        {
+          "src": "/assets/bing-app/skin-rewards-homepage-dark.webp?v=03ca77367645",
+          "width": 2560,
+          "height": 1440
+        }
+      ]
+    },
+    {
       "id": "copilot-search-default",
       "group": "global",
       "title": "Copilot Search as Default",
