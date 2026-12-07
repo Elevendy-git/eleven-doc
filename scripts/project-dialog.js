@@ -269,6 +269,7 @@
       left: 0,
       behavior,
     });
+    try { window.portfolioAnalytics?.chapterOpened(project.id, section.id, section.group); } catch {}
   }
 
   function createDialog() {
@@ -932,7 +933,7 @@
       viewer.scrollTo({ top: viewer.querySelector("#project-section-" + initialSection.id).offsetTop, left: 0, behavior: "instant" });
     }
     observePortfolioVideos();
-
+    return initialSection;
   }
 
   async function loadPortfolio(initialSectionId) {
@@ -949,7 +950,11 @@
     viewer.innerHTML = `<div class="project-dialog-state" role="status"><span class="project-dialog-spinner" aria-hidden="true"></span><p>${ui.loading}</p></div>`;
     try {
       const data = await getManifest(requestedProject);
-      if (token === loadingToken && dialog.open && project === requestedProject) renderPortfolio(data, requestedProject, initialSectionId);
+      if (token === loadingToken && dialog.open && project === requestedProject) {
+        const section = renderPortfolio(data, requestedProject, initialSectionId);
+        try { window.portfolioAnalytics?.projectOpened(requestedProject.id, section.id, section.group); } catch {}
+        try { window.portfolioAnalytics?.chapterOpened(requestedProject.id, section.id, section.group); } catch {}
+      }
     } catch {
       if (token !== loadingToken || !dialog.open || project !== requestedProject) return;
       viewer.setAttribute("aria-busy", "false");
