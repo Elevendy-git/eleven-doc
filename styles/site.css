@@ -3,12 +3,29 @@
   background-color: var(--hl);
 }
 
+/* Move the reading indicator out of the content gutter on narrow screens. */
+@media (max-width: 960px) {
+  .progress {
+    display: block;
+    top: 2px;
+    left: 0;
+    width: 2px;
+    height: 100vw;
+    border-radius: 0;
+    transform: rotate(-90deg);
+    transform-origin: top left;
+    pointer-events: none;
+  }
+
+  .progress > span { display: none; }
+}
+
 .contact .s-val {
   font-size: clamp(13px, 1.4vw, 16px);
 }
 
 .hero-quote {
-  /* Illustration sizing stays shared when translated headlines use smaller type. */
+  /* Both languages share the same two-line headline and illustration layout. */
   --quote-layout-size: clamp(44px, 5.235vw, 48px);
   --quote-bridge-size: var(--quote-layout-size);
   --quote-illo-size: min(36vw, 330px);
@@ -26,7 +43,8 @@
   grid-column: 1;
   grid-row: 2;
   width: max-content;
-  font-size: calc(var(--quote-bridge-size) * 1.333333);
+  align-items: center;
+  font-size: calc(var(--quote-bridge-size) * 2);
   letter-spacing: -.025em;
   line-height: 1.2;
 }
@@ -36,36 +54,41 @@
   width: max-content;
 }
 
-.hero-quote h1 > .lmask:nth-child(2) {
-  font-size: var(--quote-bridge-size);
-  font-weight: 600;
-  line-height: 1.28;
+.hero-quote h1 > .lmask:first-child {
+  grid-row: 1;
+  align-self: end;
 }
 
-.hero-quote h1 > .lmask:nth-child(3) {
-  margin-top: 8px;
-  font-size: calc(var(--quote-bridge-size) * 1.666667);
-  line-height: 1.16;
+.hero-quote h1 > .lmask:nth-child(2) {
+  grid-row: 2;
+  align-self: start;
 }
 
 .hero-quote .hero-illo {
-  position: absolute;
+  position: relative;
   grid-column: 2;
-  grid-row: 2;
-  left: calc(var(--quote-illo-size) * -.064 - 2px);
-  top: calc(var(--quote-bridge-size) * .87 - var(--quote-illo-size) * .467);
+  grid-row: 1 / span 2;
+  left: auto;
+  top: auto;
   right: auto;
   bottom: auto;
   width: var(--quote-illo-size);
   margin: 0;
+  /* Match the painted hand to the last letter, allowing for PNG transparency. */
+  translate: calc(-8% + 1px) 4%;
 }
 
 .hero-quote .hero-character {
   display: block;
   position: absolute;
   inset: 0;
-  transform-origin: 31% 82%;
-  animation: person-breathe 5.4s ease-in-out infinite;
+  transform-origin: 8% 35%;
+  animation: hero-rest-breathe 5.4s ease-in-out infinite;
+}
+
+@keyframes hero-rest-breathe {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-.25deg); }
 }
 
 .hero-quote .hero-person {
@@ -162,7 +185,7 @@
   align-items: center;
   min-height: 32px;
   gap: 12px;
-  margin-top: 72px;
+  margin-top: 24px;
   margin-left: 4px;
   translate: 0 var(--signature-grid-shift, 0px);
 }
@@ -193,9 +216,11 @@
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    grid-template-columns: max-content 0;
+    grid-template-columns: max-content minmax(0, 1fr);
+    justify-items: start;
+    row-gap: var(--quote-row-gap);
     padding-bottom: 0;
-    font-size: calc(var(--quote-bridge-size) * 1.6);
+    font-size: calc(var(--quote-bridge-size) * 2.4);
     line-height: 1.15;
   }
 
@@ -203,18 +228,16 @@
     white-space: nowrap;
   }
 
-  .hero-quote h1 > .lmask:nth-child(2) {
-    line-height: 1.25;
-  }
-
-  .hero-quote h1 > .lmask:nth-child(3) {
-    font-size: calc(var(--quote-bridge-size) * 2);
-    line-height: 1.12;
+  .hero-quote .hero-illo {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: start;
+    width: min(100%, 330px);
   }
 
   .hero-quote .sub {
     gap: 10px;
-    margin-top: max(24px, calc(var(--quote-illo-size) * .78 - var(--quote-bridge-size) * 2.62 - 48px));
+    margin-top: 24px;
   }
 
   .hero-quote .zh {
@@ -232,30 +255,8 @@
   }
 
   .hero-quote h1 {
-    display: block;
     font-size: calc(var(--quote-bridge-size) * 1.5);
     line-height: 1.2;
-  }
-
-  .hero-quote h1 > .lmask {
-    width: 100%;
-    margin-bottom: 8px;
-    white-space: normal;
-  }
-
-  .hero-quote h1 > .lmask:nth-child(3) {
-    margin-top: 0;
-    font-size: calc(var(--quote-bridge-size) * 1.875);
-  }
-
-  .hero-quote .hero-illo {
-    position: relative;
-    grid-column: auto;
-    grid-row: auto;
-    left: auto;
-    top: auto;
-    width: min(100%, 240px);
-    margin: 0 auto;
   }
 
   .hero-quote .sub {
@@ -276,10 +277,6 @@
 /* English copy shares the same visual system, with room for longer words. */
 .contact .wordmark { font-size: clamp(96px, 18vw, 176px); }
 
-html[lang='en'] .hero-quote {
-  --quote-bridge-size: clamp(28px, 3.5vw, 36px);
-}
-
 html[lang='en'] .pinfo h3 {
   font-size: clamp(28px, 3.5vw, 36px);
   line-height: 1.08;
@@ -293,9 +290,6 @@ html[lang='en'] .experience-copy h3 {
 html[lang='en'] .experience-term { white-space: normal; }
 
 @media (max-width: 760px) {
-  html[lang='en'] .hero-quote {
-    --quote-bridge-size: clamp(15px, 4.2cqw, 30px);
-  }
   html[lang='en'] .col .tabs {
     gap: 18px;
     flex-wrap: nowrap;
