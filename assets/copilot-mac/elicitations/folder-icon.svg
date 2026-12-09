@@ -1,0 +1,26 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="17" viewBox="0 0 20 17" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Shape">
+<g id="Back">
+<use xlink:href="#stroke0_0_279" fill="url(#paint0_linear_0_279)"/>
+<use xlink:href="#stroke0_0_279" fill="url(#paint1_radial_0_279)" fill-opacity="0.2"/>
+</g>
+<path id="Front" d="M1 5.75C1 4.7835 1.7835 4 2.75 4H6.16737C6.71029 4 7.24106 3.8393 7.69279 3.53814L7.80721 3.46186C8.25894 3.1607 8.78971 3 9.33263 3H17.25C18.2165 3 19 3.7835 19 4.75V14.25C19 15.2165 18.2165 16 17.25 16H2.75C1.7835 16 1 15.2165 1 14.25V5.75Z" fill="url(#paint2_linear_0_279)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_279" x1="4.5" y1="17" x2="4.5" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#BA7300"/>
+<stop offset="0.221154" stop-color="#C77B00"/>
+<stop offset="0.716346" stop-color="#D48300"/>
+<stop offset="1" stop-color="#D48300"/>
+</linearGradient>
+<radialGradient id="paint1_radial_0_279" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(6.85714 5.02273) rotate(90) scale(2.2573 7.85714)">
+<stop/>
+<stop offset="1" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paint2_linear_0_279" x1="8.65385" y1="16.9559" x2="5.70655" y2="2.99294" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F7AB40"/>
+<stop offset="1" stop-color="#FFDD57"/>
+</linearGradient>
+<path id="stroke0_0_279" d="M6.95227 0.666575C6.45313 0.236539 5.81617 0 5.15733 0H2.75C1.23122 0 0 1.23122 0 2.75V14.25C0 15.7688 1.23122 17 2.75 17H17.25C18.7688 17 20 15.7688 20 14.25V4.75C20 3.23122 18.7688 2 17.25 2H8.93768C8.65531 2 8.38233 1.89863 8.16841 1.71432L6.95227 0.666575Z"/>
+</defs>
+</svg>

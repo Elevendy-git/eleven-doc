@@ -41,6 +41,7 @@ jobs:
           node tests/analytics-integration.test.cjs
           node tests/hero-interactions.test.cjs
           node tests/toast-showcase.test.cjs
+          node tests/elicitation-showcase.test.cjs
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:

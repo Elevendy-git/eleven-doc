@@ -1,0 +1,140 @@
+/* The showcase uses the Toast board. Content and Input Box remain siblings. */
+.elicitation-showcase {
+  --elicitation-ink: #272320;
+  --elicitation-muted: #756d67;
+  --elicitation-shadow: 0 16px 24px #0000001a, 0 16px 48px #f8bc8c2e;
+}
+.elicitation-preview-canvas { min-height: 470px; padding-block: 24px; }
+.elicitation-component { width: 640px; max-width: 100%; padding: 0 16px 20px; }
+.copilot-elicitation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 32px;
+  color: var(--elicitation-ink);
+  background: linear-gradient(#ffffffef, #ffffffef), #ffff001a;
+  box-shadow: var(--elicitation-shadow), inset 0 0 0 1px #ffffffe6;
+  backdrop-filter: blur(30px) saturate(1.2);
+}
+.elicitation-content, .elicitation-input-bar {
+  font-family: "Ginto Copilot Variable", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 410;
+  line-height: 20px;
+  font-feature-settings: "calt" 0;
+  text-align: left;
+}
+.elicitation-content { width: 598px; max-width: 100%; padding: 4px 0; color: var(--elicitation-ink); }
+.copilot-elicitation > .elicitation-content { width: 100%; }
+.elicitation-content:is([data-mode="single-select"], [data-mode="multi-select"]) { padding-bottom: 6px; }
+.elicitation-titlebar { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 2px 4px 6px 16px; }
+.elicitation-showcase .elicitation-question { flex: 1; min-width: 0; font-size: 15px; font-weight: 460; line-height: 20px; overflow-wrap: anywhere; }
+.elicitation-header-actions { display: flex; flex: none; align-items: center; gap: 6px; }
+.elicitation-counter { min-width: 32px; color: #746d68; font-size: 12px; font-weight: 450; line-height: 16px; text-align: center; white-space: nowrap; }
+.elicitation-back, .elicitation-close { display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 4px; border: 0; border-radius: 8px; background: transparent; }
+.elicitation-showcase button { cursor: pointer; }
+.elicitation-back:disabled { cursor: default; }
+.project-portfolio-section .elicitation-showcase .elicitation-asset { display: block; flex: none; width: auto; height: auto; max-width: none; min-height: 0; object-fit: contain; border-radius: 0; }
+.elicitation-divider-slot { display: flex; align-items: center; justify-content: center; width: 100%; height: 20px; overflow: hidden; }
+.elicitation-inner-footer-divider { transform: scaleX(calc(588 / 598)); }
+.elicitation-options { width: 100%; }
+.elicitation-option { display: flex; align-items: center; gap: 10px; min-height: 58px; width: 100%; padding: 10px 4px 10px 12px; border-radius: 12px; }
+label.elicitation-option { cursor: pointer; }
+.elicitation-option[data-state="hover"] { background: #00000008; }
+.elicitation-radio-slot { position: relative; display: grid; flex: none; place-items: center; width: 24px; height: 24px; }
+.elicitation-showcase :is(.elicitation-choice-input, .elicitation-remember) { position: absolute; inset: 0; width: 24px; height: 24px; margin: 0; opacity: 0; cursor: pointer; }
+.elicitation-radio-indicator { display: block; width: 16px; height: 16px; border: 1.5px solid #4c4642; border-radius: 50%; }
+.elicitation-radio-indicator[data-checked="true"] { border: 1.6px solid #272320; background: radial-gradient(circle, #272320 0 4px, transparent 4.4px); }
+.elicitation-option-body { display: flex; flex: 1; align-items: center; align-self: stretch; gap: 12px; min-width: 0; padding-left: 4px; }
+.elicitation-option-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.elicitation-option-titleline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.elicitation-option-title { color: #14110e; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.elicitation-badge { flex: none; min-height: 16px; padding: 1px 4px; border-radius: 4px; color: #4c4642; background: #00000014; font-size: 11px; font-weight: 450; line-height: 14px; }
+.elicitation-option-description { display: block; color: var(--elicitation-muted); font-size: 12px; font-weight: 450; line-height: 16px; overflow-wrap: anywhere; }
+.elicitation-right { display: flex; flex: none; align-items: center; justify-content: center; padding-right: 8px; }
+.elicitation-button-group { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; }
+.elicitation-showcase .elicitation-action { display: flex; flex: none; align-items: center; justify-content: center; min-width: 80px; min-height: 36px; padding: 7px 10px; border: 1px solid #00000014; border-radius: 12px; color: #272320; background: transparent; font-size: 14px; font-weight: 410; line-height: 20px; white-space: nowrap; }
+.elicitation-showcase .elicitation-action.is-strong { border-color: transparent; color: #e2ddd9; background: #272320; box-shadow: 0 1px 3px #0000001f; }
+.elicitation-action[data-action="take-control"] { width: 98px; }
+.elicitation-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 6px 12px 6px 6px; }
+.elicitation-footer > .elicitation-button-group { margin-left: auto; }
+.elicitation-switch-slot { display: grid; place-items: center; padding: 8px 4px; }
+.elicitation-service-switch { position: relative; display: block; flex: none; appearance: none; width: 26px; height: 15px; margin: 0; border: 0; border-radius: 11px; background: #0003; box-shadow: inset 0 .5px 1.5px #0000001f; cursor: pointer; }
+.elicitation-service-switch::after { position: absolute; top: 1px; left: 1px; width: 13px; height: 13px; border: .5px solid #00000005; border-radius: 50%; background: #fff; box-shadow: 0 .25px .5px .1px #0000001f; content: ""; }
+.elicitation-service-switch[data-checked="true"] { background: linear-gradient(to bottom, #666666bf 0%, #66666600 67.708%), #478cf6; background-blend-mode: overlay; box-shadow: inset 0 .5px 2.5px #666666bf; }
+.elicitation-service-switch[data-checked="true"]::after { transform: translateX(11px); box-shadow: 0 .2px .25px #0000001f; }
+.elicitation-dropdown-control { position: relative; display: flex; align-items: center; justify-content: center; flex: none; min-width: 80px; min-height: 36px; padding: 6px; border: 1px solid #00000014; border-radius: 12px; color: #272320; background: transparent; white-space: nowrap; }
+.elicitation-dropdown-control.is-account { width: 177px; }
+.elicitation-dropdown-value { padding-inline: 4px; }
+.elicitation-dropdown-control > .elicitation-asset:last-of-type { margin: 2px; }
+.elicitation-dropdown-control > .elicitation-asset:first-child { margin-left: 4px; }
+.elicitation-dropdown { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.elicitation-remember-label { display: flex; align-items: center; gap: 2px; min-height: 36px; color: #746d68; font-size: 12px; font-weight: 450; line-height: 16px; }
+label.elicitation-remember-label { cursor: pointer; }
+.elicitation-checkbox-checked { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 2px; color: #fff; background: #272320; font-size: 11px; }
+.elicitation-remember-row { min-height: 44px; padding: 10px 4px 10px 12px; }
+.elicitation-remember-label.is-round { gap: 14px; min-height: 24px; color: #14110e; font-size: 14px; font-weight: 410; line-height: 20px; }
+.elicitation-login-icon { transform: scale(.75); }
+.elicitation-input-bar { display: flex; align-items: flex-end; width: 100%; border-radius: 26px; background: #ccc4c033; overflow: hidden; }
+.elicitation-input-bar:has(.elicitation-note:focus) { box-shadow: inset 0 0 0 1px #3f3935; }
+.elicitation-showcase .elicitation-note { display: block; flex: 1; min-width: 0; width: 100%; height: 56px; margin: 0; padding: 15px 16px; border: 0; border-radius: 0; color: #000; background: transparent; font-family: inherit; font-size: 16px; line-height: 26px; resize: none; }
+.elicitation-showcase .elicitation-note:placeholder-shown { padding-block: 17px; font-size: 15px; line-height: 22px; }
+.elicitation-note::placeholder { color: #746d68; opacity: 1; }
+.elicitation-continue-slot { flex: none; padding: 10px; }
+.elicitation-continue { display: flex; align-items: center; justify-content: center; min-width: 79px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 12px; color: #e2ddd9; background: #272320; box-shadow: 0 1px 3px #0000001f; font-size: 14px; line-height: 20px; }
+.elicitation-result { display: grid; justify-items: center; gap: 20px; padding: 32px 16px; text-align: center; }
+.elicitation-result p { font-size: 16px; line-height: 24px; }
+.elicitation-restart { min-height: 36px; padding: 7px 16px; border: 1px solid #dcd6d1; border-radius: 12px; color: var(--elicitation-ink); background: #fff; }
+.elicitation-showcase .elicitation-variant-gallery { padding-inline: 24px; }
+.elicitation-showcase .toast-variant-group { grid-template-columns: 140px minmax(0, 1fr); align-items: start; gap: 24px; padding-block: 32px; }
+.elicitation-variant-label { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.elicitation-mode-number, .elicitation-mode-count { color: #756d67; font-size: 11px; font-variant-numeric: tabular-nums; }
+.elicitation-mode-count { color: #625951; }
+.elicitation-showcase .toast-variant { justify-self: center; max-width: 598px; }
+.elicitation-content-sample { border-radius: 12px; background: #ffffffb3; }
+.elicitation-showcase :is(button, input, select, textarea):focus-visible { outline: 2px solid #272320; outline-offset: 3px; }
+.elicitation-radio-slot:has(input:focus-visible), .elicitation-dropdown-control:has(select:focus-visible) { outline: 2px solid #272320; outline-offset: 2px; border-radius: 4px; }
+.elicitation-showcase .elicitation-note:focus { outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  label.elicitation-option:hover, button.elicitation-back:not(:disabled):hover, button.elicitation-close:hover, button.elicitation-action:not(.is-strong):hover { background: #00000008; }
+  button.elicitation-continue:hover, button.elicitation-action.is-strong:hover { background: #403934; }
+}
+label.elicitation-option:active { background: #00000005; }
+@container (max-width: 800px) {
+  .elicitation-showcase .toast-variant-group { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .elicitation-variant-label { flex-direction: row; align-items: baseline; gap: 12px; padding-top: 0; }
+  .elicitation-showcase .toast-variant-group h5 { padding-top: 0; }
+}
+@container (max-width: 600px) {
+  .elicitation-component { padding-inline: 0; }
+  .elicitation-option-body:has(.elicitation-right) { flex-wrap: wrap; gap: 8px; }
+  .elicitation-option-body:has(.elicitation-right) > .elicitation-option-copy { flex-basis: 100%; }
+  .elicitation-right { justify-content: flex-start; padding-right: 0; }
+  .elicitation-option:has(.elicitation-right) { align-items: flex-start; }
+  .elicitation-option:has(.elicitation-right) > .elicitation-radio-slot { margin-top: 7px; }
+  .elicitation-option:has(.elicitation-service-switch) { align-items: center; }
+  .elicitation-option:has(.elicitation-service-switch) > .elicitation-radio-slot { margin-top: 0; }
+  .elicitation-option-body:has(.elicitation-service-switch) { flex-wrap: nowrap; }
+  .elicitation-option-body:has(.elicitation-service-switch) > .elicitation-option-copy { flex-basis: auto; }
+  .elicitation-footer { flex-wrap: wrap; gap: 8px; }
+}
+@container (max-width: 430px) {
+  .elicitation-showcase .toast-showcase-brand { font-size: 11px; }
+  .copilot-elicitation { padding: 8px; border-radius: 26px; }
+  .elicitation-titlebar { flex-wrap: wrap; gap: 4px; padding-left: 10px; }
+  .elicitation-showcase .elicitation-question { flex-basis: 100%; }
+  .elicitation-header-actions { margin-left: auto; }
+  .elicitation-back, .elicitation-close { width: 40px; height: 40px; }
+  .elicitation-option { padding-left: 6px; }
+  .elicitation-showcase .elicitation-note { min-height: 80px; height: 80px; padding: 12px; font-size: 16px; }
+  .elicitation-showcase .elicitation-note:placeholder-shown { padding: 12px; font-size: 16px; line-height: 26px; }
+  .elicitation-continue-slot { padding: 9px 8px 9px 0; }
+  .elicitation-continue { min-width: 72px; min-height: 40px; padding-inline: 8px; }
+  .elicitation-showcase .elicitation-mode-select { font-size: 16px !important; }
+  .elicitation-showcase .elicitation-variant-gallery { padding-inline: 8px; }
+  .elicitation-remember-row { padding-left: 6px; }
+}

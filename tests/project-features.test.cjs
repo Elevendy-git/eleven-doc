@@ -77,7 +77,8 @@ const linkedResearch = validation.readPortfolioLink('?project=competitor-researc
 assert.equal(linkedResearch.config.title, 'Competitor Research Tools');
 assert.equal(linkedResearch.config.contentLayout, 'boards', 'Vibecoding projects use the existing document reader.');
 assert.equal(linkedResearch.config.videoTimeline, true);
-assert.ok(Object.entries(configuration.projects).every(([id, config]) => id === 'competitor-research' || !config.videoTimeline), 'The new timeline is scoped to the research tool demo.');
+assert.equal(configuration.projects['copilot-mac'].videoTimeline, true, 'The Task demo exposes playback progress and seeking.');
+assert.ok(Object.entries(configuration.projects).every(([id, config]) => ['competitor-research', 'copilot-mac'].includes(id) || !config.videoTimeline), 'Seek timelines are scoped to the research and Copilot Mac demos.');
 assert.equal(configuration.projects['copilot-mac'].singleGroup, true);
 assert.equal(configuration.projects['copilot-mac'].singleSection, undefined, 'Copilot has grouped pages rather than a separate page for every chapter.');
 assert.equal(configuration.projects['bing-app'].singleSection, true);
@@ -246,7 +247,7 @@ const groupedPortfolio = {
     id, group: index ? 'chat' : 'task', title: id, type: 'text',
   })),
 };
-function reader(config, initialId, data = groupedPortfolio) {
+function reader(config, initialId, data = groupedPortfolio, options = {}) {
   const viewer = new ReaderNode('viewer');
   viewer.scrollTop = 0;
   viewer.clientHeight = 800;
@@ -257,13 +258,14 @@ function reader(config, initialId, data = groupedPortfolio) {
   let reduced = false;
   const context = vm.createContext({
     project: config, manifest: null, viewer, directory, mobileDirectory, featureVideoControls, videoRows: new Map(),
+    portfolioComponents: new Set(), isEnglish: options.isEnglish || false, window: options.window || {},
     document: { createElement: tag => new ReaderNode(tag) },
     dialog: { querySelector: () => ({}) }, configureDialog() {},
     sectionTitle: (project, section) => section.title,
     createPortfolioText: () => new ReaderNode('copy'), observePortfolioVideos() {},
     matchMedia: () => ({ matches: reduced }),
   });
-  vm.runInContext(functionsBetween('setActiveSection', 'function createDialog') + functionsBetween('renderPortfolio', 'async function loadPortfolio'), context);
+  vm.runInContext(functionsBetween('destroyPortfolioComponents', 'function stopPortfolioVideos') + functionsBetween('setActiveSection', 'function createDialog') + functionsBetween('renderPortfolio', 'async function loadPortfolio'), context);
   context.renderPortfolio(data, config, initialId);
   return {
     context, viewer, mobileDirectory, scrolls,
@@ -271,6 +273,26 @@ function reader(config, initialId, data = groupedPortfolio) {
     visible: () => viewer.querySelectorAll('.project-portfolio-section').filter(section => !section.hidden).map(section => section.dataset.sectionId),
     setReducedMotion(value) { reduced = value; },
   };
+}
+for (const [projectId, id, component, factory] of [
+  ['copilot-macos-ui-kit', 'toast', 'toast', 'createToastShowcase'],
+  ['copilot-mac', 'tasks-elicitations', 'elicitations', 'createElicitationShowcase'],
+]) {
+  let calls = 0;
+  const instance = { element: new ReaderNode('showcase'), destroy() { calls++; } };
+  const componentReader = reader(configuration.projects[projectId], id, {
+    sections: [{ id, title: component, type: 'component', component }],
+  }, {
+    isEnglish: true,
+    window: { [factory](options) { assert.equal(options.isEnglish, true); return instance; } },
+  });
+  assert.equal(componentReader.sections()[0].children[0], instance.element, 'Each approved component uses its own showcase factory.');
+  assert.equal(componentReader.context.portfolioComponents.has(instance), true, 'Rendered components join the shared lifecycle.');
+  componentReader.context.destroyPortfolioComponents();
+  assert.equal(calls, 1, 'Unloading destroys each component instance.');
+  assert.equal(componentReader.context.portfolioComponents.size, 0);
+  componentReader.context.destroyPortfolioComponents();
+  assert.equal(calls, 1, 'Repeated cleanup does not destroy an instance twice.');
 }
 const copilotConfig = configuration.projects['copilot-mac'];
 const grouped = reader(copilotConfig);
@@ -644,7 +666,7 @@ assert.equal(productsTabSelected, false, 'Closing the reader keeps the originati
 researchObserver.callback();
 assert.equal(researchOpenings.length, 1, 'Closing the reader cannot reopen the deep link.');
 
-async function manifest(data) {
+async function manifest(data, projectId = 'bing-app') {
   const context = vm.createContext({
     ui, manifestCache: new Map(), manifestRequests: new Map(),
     fetch: async () => ({ ok: true, json: async () => data }),
@@ -652,7 +674,7 @@ async function manifest(data) {
   const start = source.indexOf('  async function getManifest(');
   const end = source.indexOf('  function mediaFailed(');
   vm.runInContext(functionsBetween('validProjectAsset', 'async function getManifest') + source.slice(start, end), context);
-  return context.getManifest({ id: 'bing-app' });
+  return context.getManifest({ id: projectId });
 }
 (async () => {
   const blockedVideo = new Node('video');
@@ -712,5 +734,21 @@ async function manifest(data) {
   await assert.rejects(manifest({ sections: [{ ...mixed, features: [{ ...feature, video: { ...feature.video, poster: 'https://example.test/poster.webp' } }] }] }), /invalid media/);
   await assert.rejects(manifest({ sections: [{ id: 'image', title: 'Image', features: [feature] }] }), /invalid sections/);
   await assert.rejects(manifest({ sections: [{ ...text, features: [] }] }), /invalid media/);
+  for (const [projectId, id, component] of [
+    ['copilot-macos-ui-kit', 'toast', 'toast'],
+    ['copilot-mac', 'tasks-elicitations', 'elicitations'],
+  ]) {
+    const section = { id, title: component, type: 'component', component };
+    await manifest({ sections: [section] }, projectId);
+    for (const wrongProject of ['bing-app', projectId === 'copilot-mac' ? 'copilot-macos-ui-kit' : 'copilot-mac']) {
+      await assert.rejects(manifest({ sections: [section] }, wrongProject), /invalid sections/);
+    }
+    for (const invalid of [
+      { ...section, id: 'other-section' },
+      { ...section, component: 'other-component' },
+      { ...section, paragraphs: { zh: ['介绍'], en: ['Introduction'] } },
+      { ...section, pages: [] },
+    ]) await assert.rejects(manifest({ sections: [invalid] }, projectId), /invalid sections/);
+  }
   console.log('Passed: chapter top alignment, grouped Task/Chat pages and deep links, smooth/reduced-motion navigation, single/shared-canvas feature validation, responsive geometry, hidden-page playback prevention, persistent manual pause, seek timelines with unchanged playback state and drag cleanup, blocked-play retry, close cleanup, mixed text manifests, hydration-safe links, and cross-tab deep-link focus restoration.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

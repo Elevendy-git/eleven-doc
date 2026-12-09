@@ -16,6 +16,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ("bing-app", "copilot-mac", "copilot-macos-ui-kit", "competitor-research", "delysium", "digital-china", "deep-blue", "bard-ai")
+PROJECT_CARD_IDS = {"project-bing-app", "project-copilot-mac", "project-copilot-macos-ui-kit", "product-01", "product-02", "product-03", "product-04"}
 FLIGHT_PUSH = re.compile(r"^\s*self\.__next_f\.push\((.*)\)\s*;?\s*$", re.S)
 CSS_URL = re.compile(r"url\(\s*(?:'([^']*)'|\"([^\"]*)\"|([^)]*))\s*\)", re.I)
 
@@ -27,9 +28,27 @@ class Page(HTMLParser):
         self.canonicals = []
         self.scripts = []
         self.script = None
+        self.script_type = None
+        self.structured_scripts = []
+        self.card_order = []
+        self.card_numbers = {}
+        self.card_id = None
+        self.card_tag = None
+        self.card_depth = 0
+        self.card_number_active = False
 
     def handle_starttag(self, tag, attributes):
         attributes = dict(attributes)
+        if attributes.get("id") in PROJECT_CARD_IDS:
+            self.card_id = attributes["id"]
+            self.card_tag = tag
+            self.card_depth = 1
+            self.card_order.append(self.card_id)
+            self.card_numbers[self.card_id] = ""
+        elif self.card_id and tag == self.card_tag:
+            self.card_depth += 1
+        if tag == "span" and self.card_id and "pnum" in attributes.get("class", "").split():
+            self.card_number_active = True
         for key in ("src", "href"):
             if attributes.get(key):
                 self.references.append((f"{tag}[{key}]", attributes[key]))
@@ -37,14 +56,26 @@ class Page(HTMLParser):
             self.canonicals.append(attributes.get("href"))
         if tag == "script":
             self.script = []
+            self.script_type = attributes.get("type")
 
     def handle_data(self, data):
+        if self.card_number_active and self.card_id:
+            self.card_numbers[self.card_id] += data
         if self.script is not None:
             self.script.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "span":
+            self.card_number_active = False
+        if self.card_id and tag == self.card_tag:
+            self.card_depth -= 1
+            if not self.card_depth:
+                self.card_id = None
         if tag == "script" and self.script is not None:
-            self.scripts.append("".join(self.script))
+            content = "".join(self.script)
+            self.scripts.append(content)
+            if self.script_type == "application/ld+json":
+                self.structured_scripts.append(content)
             self.script = None
 
 
@@ -88,7 +119,7 @@ class IntegrityCheck:
             for child in value:
                 self.flight_value(child, document_path, context)
 
-    def flight(self, scripts, document_path, context):
+    def flight(self, scripts, document_path, context, ssr_cards=None, ssr_item_lists=None):
         # Parse the protocol as UTF-8 bytes, independently of the build helper.
         # T records specify byte lengths and need not end at a script boundary.
         chunks = []
@@ -108,6 +139,7 @@ class IntegrityCheck:
         stream = "".join(chunks).encode("utf-8")
         position = 0
         canonical = None
+        records = {}
         while position < len(stream):
             if stream[position:position + 1] == b"\n":
                 position += 1
@@ -129,6 +161,7 @@ class IntegrityCheck:
                     # The site's text records contain JSON-LD. Validating it
                     # also catches byte lengths that cut or consume a record.
                     value = json.loads(decoded)
+                    records[key] = value
                 except (UnicodeDecodeError, json.JSONDecodeError) as error:
                     self.errors.append(f"{context}: Flight {key} text byte length/content mismatch: {error}")
                     break
@@ -162,12 +195,76 @@ class IntegrityCheck:
             tagged = re.match(r"[A-Z]*([\[{].*)", record, re.S)
             if tagged:
                 try:
-                    self.flight_value(json.loads(tagged[1]), document_path, f"{context}: Flight {key}")
+                    value = json.loads(tagged[1])
+                    records[key] = value
+                    self.flight_value(value, document_path, f"{context}: Flight {key}")
                 except json.JSONDecodeError:
                     pass  # Other protocol tags are not JSON records.
         if self.require(isinstance(canonical, dict), f"{context}: missing canonical Flight record") and self.base != "/":
             self.require(canonical.get("p") == self.base.rstrip("/"), f"{context}: incorrect Flight asset prefix")
             self.require(canonical.get("c") == document_path.split("/"), f"{context}: incorrect Flight canonical route")
+        if ssr_cards is not None:
+            self.project_card_order(records, ssr_cards, context)
+        if ssr_item_lists is not None:
+            item_lists = [value for value in records.values()
+                          if isinstance(value, dict) and value.get("@type") == "ItemList"]
+            normalized = lambda values: sorted(json.dumps(value, sort_keys=True, ensure_ascii=False) for value in values)
+            self.require(normalized(item_lists) == normalized(ssr_item_lists),
+                         f"{context}: Flight ItemList order/content differs from SSR")
+
+    def project_card_order(self, records, ssr_cards, context):
+        # A card may live in another record, such as Bard AI's $L32. Comparing
+        # serialized record order would misread the hydrated DOM's order.
+        reference = re.compile(r"^\$(?:L)?([0-9a-f]+)$")
+
+        def resolved(value, active):
+            if isinstance(value, str):
+                match = reference.fullmatch(value)
+                if match and match[1] in records and match[1] not in active:
+                    return records[match[1]], active | {match[1]}
+            return value, active
+
+        def number(value, active):
+            value, active = resolved(value, active)
+            if isinstance(value, dict):
+                if "pnum" in value.get("className", "").split():
+                    return str(value.get("children", "")).strip()
+                children = value.values()
+            elif isinstance(value, list):
+                children = value
+            else:
+                return None
+            for child in children:
+                found = number(child, active)
+                if found is not None:
+                    return found
+            return None
+
+        def cards(value, active):
+            value, active = resolved(value, active)
+            found = []
+            if isinstance(value, dict):
+                if value.get("id") in PROJECT_CARD_IDS:
+                    found.append((value["id"], number(value, active)))
+                children = value.values()
+            elif isinstance(value, list):
+                children = value
+            else:
+                return found
+            for child in children:
+                found.extend(cards(child, active))
+            return found
+
+        self.require(len(ssr_cards) == len(PROJECT_CARD_IDS) and {card for card, _ in ssr_cards} == PROJECT_CARD_IDS,
+                     f"{context}: missing or duplicate SSR project cards")
+        self.require([n for _, n in ssr_cards] == [f"{i:02}" for i in range(1, len(ssr_cards) + 1)],
+                     f"{context}: SSR project card numbers are not sequential")
+        complete = [(key, order) for key, value in records.items()
+                    if len(order := cards(value, {key})) == len(PROJECT_CARD_IDS)
+                    and {card for card, _ in order} == PROJECT_CARD_IDS]
+        self.require(bool(complete), f"{context}: missing complete Flight project card tree")
+        for key, order in complete:
+            self.require(order == ssr_cards, f"{context}: Flight {key} project order/numbers differ from SSR")
 
     def pages(self):
         for relative, route in (("index.html", ""), ("en/index.html", "en/")):
@@ -180,7 +277,16 @@ class IntegrityCheck:
             for tag, value in page.references:
                 self.reference(value, document_path, f"{relative}: {tag}")
             self.require(page.canonicals == [document_path], f"{relative}: incorrect canonical link: {page.canonicals!r}")
-            self.flight(page.scripts, document_path, relative)
+            item_lists = []
+            for content in page.structured_scripts:
+                try:
+                    value = json.loads(content)
+                    if isinstance(value, dict) and value.get("@type") == "ItemList":
+                        item_lists.append(value)
+                except json.JSONDecodeError as error:
+                    self.errors.append(f"{relative}: invalid SSR structured data: {error}")
+            self.flight(page.scripts, document_path, relative,
+                        [(card, page.card_numbers[card].strip()) for card in page.card_order], item_lists)
 
     def feature_boards(self, features, project, context):
         if not isinstance(features, list) or not features:
@@ -278,7 +384,10 @@ class IntegrityCheck:
                     if "features" in section and section.get("type") != "text":
                         raise ValueError("feature boards require a text section")
                     if section.get("type") == "component":
-                        if project != "copilot-macos-ui-kit" or section["id"] != "toast" or section.get("component") != "toast":
+                        if (project, section["id"], section.get("component")) not in {
+                            ("copilot-macos-ui-kit", "toast", "toast"),
+                            ("copilot-mac", "tasks-elicitations", "elicitations"),
+                        }:
                             raise ValueError("unknown portfolio component")
                         if any(key in section for key in ("src", "pages", "layout", "placeholder", "paragraphs", "width", "height")):
                             raise ValueError("component sections cannot contain text, media or placeholders")

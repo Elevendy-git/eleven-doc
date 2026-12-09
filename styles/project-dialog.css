@@ -193,6 +193,8 @@ html.has-cursor-fx.project-dialog-cursor-active .project-dialog::backdrop { curs
   .project-dialog-mobile-nav:not([hidden]) { display: flex; flex: none; align-items: center; gap: 12px; min-height: 56px; padding: 5px 64px 5px 16px; border-bottom: 1px solid var(--project-line); }
   .project-dialog-mobile-nav label { flex: none; color: #888; font-size: 11px; }
   .project-dialog-mobile-nav select { flex: 1; min-width: 0; min-height: 44px; padding: 4px 24px 4px 0; border: 0; color: #555; background: #fff; font-family: inherit; font-size: 12px; line-height: 1.5; }
+  .project-dialog[data-project-id="copilot-mac"] .project-dialog-mobile-nav label { color: #666; }
+  .project-dialog[data-project-id="copilot-mac"] .project-dialog-mobile-nav select { font-size: 16px; }
   .project-dialog[data-content-layout="boards"] { --project-title-copy-gap: 12px; --project-copy-media-gap: 20px; --project-chapter-gap: 40px; }
   .project-dialog[data-content-layout="boards"] .project-portfolio-pages { padding: 24px 12px 32px; }
   .project-dialog[data-project-id="competitor-research"] .project-portfolio-pages { padding-top: 64px; }

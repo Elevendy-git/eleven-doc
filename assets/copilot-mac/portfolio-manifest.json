@@ -17,10 +17,10 @@
       "type": "text",
       "paragraphs": {
         "zh": [
-          "Copilot for Mac 的任务功能让你轻松记录想法、整理待办事项并跟进任务。你可以手动创建任务，也可以让 Copilot 从对话中提取任务。所有任务都集中在侧边栏，方便随时查看和完成，让工作流程保持连贯。"
+          "Tasks 将任务发起、执行进度、用户确认与成果编辑连接在 Copilot for Mac 的同一个工作空间中。用户可以从对话开始，带入文件和所需资料，跟进复杂工作的处理过程，并继续编辑生成的文档、幻灯片与表格。下面围绕任务管理、成果编辑、Library 与用户介入展开。"
         ],
         "en": [
-          "Tasks in Copilot for Mac lets you easily capture ideas, organize action items, and keep track of your to-dos. You can create tasks manually or have Copilot extract them from your conversations. All tasks stay accessible in the sidebar, making it easy to review and complete them without breaking your workflow."
+          "Tasks connects task creation, execution, user input, and deliverable editing in one Copilot for Mac workspace. Users can begin in a conversation, provide relevant files, follow complex work, and continue editing the resulting documents, slides, and spreadsheets. These chapters explore task management, artifact editing, Library, and user decisions."
         ]
       },
       "features": [
@@ -47,6 +47,111 @@
           }
         }
       ]
+    },
+    {
+      "id": "tasks-workspace",
+      "group": "task",
+      "title": "任务发起与管理",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "首页通过场景建议帮助用户开始工作，侧栏呈现任务状态并提供回访入口。Recent 与 Scheduled 集中管理近期任务和执行计划，支持调整频率、星期与时间，以及暂停计划或立即运行。Composer 可添加图片、本地文件和 OneDrive 资料；用户能搜索、多选云端文件，并在已上传文件列表中查看和移除附件，为任务准备所需的上下文。"
+        ],
+        "en": [
+          "Home suggestions help users get started, while sidebar states provide a quick way back to their tasks. Recent and Scheduled bring recent work and recurring plans together, with controls to adjust frequency, day, and time, pause a schedule, or start a run immediately. The composer accepts images, local files, and OneDrive documents. Users can search and select multiple cloud files, then review and remove attachments in the uploaded-files list to prepare the context for their task."
+        ]
+      },
+      "pages": [
+        {
+          "src": "/assets/copilot-mac/tasks/task-home.webp?v=c6cb5bccfa2b",
+          "width": 1728,
+          "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/tasks/task-scheduled-tasks.webp?v=c27b685c6bdf",
+          "width": 1728,
+          "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/tasks/task-onedrive-picker.webp?v=35f30ded941f",
+          "width": 1728,
+          "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/tasks/task-uploaded-files.webp?v=27a0ed4bf1dc",
+          "width": 1728,
+          "height": 1117
+        }
+      ]
+    },
+    {
+      "id": "tasks-artifacts",
+      "group": "task",
+      "title": "成果生成与编辑",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "执行过程通过分步骤的时间线呈现，区分已完成、进行中与待处理的工作，展开步骤还可以查看处理详情和参考来源。成果打开后，对话保留在左侧，右侧为幻灯片、文档或表格展开编辑空间。用户可以对照任务上下文检查结果，选中文字或单元格，通过浮动工具栏调整格式，或调用 Ask Copilot 和 AI edits 继续完善内容。"
+        ],
+        "en": [
+          "A step-by-step timeline separates completed, active, and upcoming work, with expandable details and reference sources. Opening a deliverable keeps the conversation on the left and gives the slide deck, document, or spreadsheet an editing workspace on the right. Users can review the result alongside the task context, select text or cells, and use the floating toolbar to adjust formatting or continue refining content with Ask Copilot and AI edits."
+        ]
+      },
+      "pages": [
+        {
+          "src": "/assets/copilot-mac/tasks/task-generation-progress.webp?v=630e02ef83b4",
+          "width": 1728,
+          "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/tasks/task-slides-editor.webp?v=e21979c7e060",
+          "width": 1728,
+          "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/tasks/task-docs-sheets-editors.webp?v=6b23c24cbfa7",
+          "width": 1728,
+          "height": 1117
+        }
+      ]
+    },
+    {
+      "id": "tasks-library",
+      "group": "task",
+      "title": "内容管理与创建",
+      "type": "text",
+      "paragraphs": {
+        "zh": [
+          "Library 将已有成果集中整理，支持按图片、幻灯片、文档、表格等类型浏览。文件以卡片呈现类型、名称和时间信息，帮助用户找回之前的工作；页面同时提供新建入口和创建引导，让内容管理自然延续到下一次创作。用户还可以从 OneDrive 搜索并多选文件，通过导入将已有资料带入 Library，在同一处组织和继续使用。"
+        ],
+        "en": [
+          "Library brings existing work together and lets users browse by type, including images, slide decks, documents, and spreadsheets. Cards show each file’s type, name, and timestamp, helping users find earlier work. Creation prompts and a persistent Create action provide a clear starting point for new content. Users can also search and select multiple OneDrive files to import existing material into the same collection."
+        ]
+      },
+      "pages": [
+        {
+          "src": "/assets/copilot-mac/tasks/task-library-browse.webp?v=09dac2129162",
+          "width": 1728,
+          "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/tasks/task-library-create.webp?v=e61640b10b1f",
+          "width": 1728,
+          "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/tasks/task-library-onedrive.webp?v=00fdaa7dc6b1",
+          "width": 1728,
+          "height": 1117
+        }
+      ]
+    },
+    {
+      "id": "tasks-elicitations",
+      "group": "task",
+      "title": "Elicitations",
+      "type": "component",
+      "component": "elicitations"
     },
     {
       "id": "figma-make-template",

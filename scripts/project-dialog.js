@@ -66,6 +66,11 @@
   // Reader copy and authored text are translated; exported portfolio images
   // and their manifest paths remain shared by both language versions.
   const englishChapters = {
+    "copilot-mac": {
+      "tasks-workspace": "Start and manage tasks",
+      "tasks-artifacts": "Create and refine your work",
+      "tasks-library": "Organize and create content",
+    },
     "copilot-macos-ui-kit": {
       background: "Project Background",
       overview: "UI Kit Overview",
@@ -124,6 +129,7 @@
       title: "Copilot Mac",
       contentLayout: "boards",
       singleGroup: true,
+      videoTimeline: true,
     },
     "copilot-macos-ui-kit": {
       id: "copilot-macos-ui-kit",
@@ -396,7 +402,9 @@
             if (section.features !== undefined && section.type !== "text") throw new Error(ui.invalidSections);
             if (section.layout !== undefined && section.layout !== "media-row") throw new Error(ui.invalidSections);
             if (section.type === "component") {
-              if (config.id !== "copilot-macos-ui-kit" || section.id !== "toast" || section.component !== "toast" || ["src", "pages", "layout", "placeholder", "paragraphs", "width", "height"].some((key) => section[key] !== undefined)) throw new Error(ui.invalidSections);
+              const knownComponent = config.id === "copilot-macos-ui-kit" && section.id === "toast" && section.component === "toast"
+                || config.id === "copilot-mac" && section.id === "tasks-elicitations" && section.component === "elicitations";
+              if (!knownComponent || ["src", "pages", "layout", "placeholder", "paragraphs", "width", "height"].some((key) => section[key] !== undefined)) throw new Error(ui.invalidSections);
               continue;
             }
             if (section.type === "text") {
@@ -857,7 +865,7 @@
       section.hidden = config.singleSection ? item.id !== initialSection.id : config.singleGroup ? item.group !== initialSection.group : false;
       section.setAttribute("aria-label", chapterTitle);
       if (item.type === "component") {
-        const component = window.createToastShowcase({ isEnglish });
+        const component = item.component === "elicitations" ? window.createElicitationShowcase({ isEnglish }) : window.createToastShowcase({ isEnglish });
         portfolioComponents.add(component);
         section.append(component.element);
         pages.append(section);
