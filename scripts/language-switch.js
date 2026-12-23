@@ -25,7 +25,8 @@
 
   function savePosition(target) {
     const selectors = ['.hero-quote', '.tabs', ...Array.from(document.querySelectorAll('.pcard[id]'), card => `#${card.id}`),
-      '.experience-card.microsoft', '.experience-card.digital-china', '.experience-card.delysium', '.contact', '.col > footer'];
+      '.experience-card.microsoft', '.experience-card.digital-china', '.experience-card.delysium',
+      '#education', '#education-unsw', '#education-xit', '.contact', '.col > footer'];
     let anchor = null;
     let anchorTop = 0;
     for (const selector of selectors) {
