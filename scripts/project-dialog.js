@@ -422,11 +422,13 @@
             const media = section.pages === undefined ? [section] : section.pages;
             if (!Array.isArray(media) || !media.length) throw new Error(ui.emptyPages);
             const validPath = (path) => typeof path === "string" && path.startsWith(`/assets/${config.id}/`) && !path.includes("..");
+            const validSize = (item) => Number.isInteger(item?.width) && item.width > 0 && Number.isInteger(item.height) && item.height > 0;
             for (const item of media) {
-              if (!item || !Number.isInteger(item.width) || item.width < 1 || !Number.isInteger(item.height) || item.height < 1) throw new Error(ui.invalidMedia);
+              if (!validSize(item)) throw new Error(ui.invalidMedia);
               if (section.layout === "media-row" && (!["video", "placeholder"].includes(item.type) || item.width !== media[0].width || item.height !== media[0].height)) throw new Error(ui.invalidMedia);
               if (item.type === "placeholder" && section.layout === "media-row") continue;
               if (!validPath(item.src) || (item.type !== undefined && !["image", "video"].includes(item.type))) throw new Error(ui.invalidMedia);
+              if (item.mobile !== undefined && (item.type === "video" || !validSize(item.mobile) || !validPath(item.mobile.src))) throw new Error(ui.invalidMedia);
               if (item.type === "video" && !validPath(item.poster)) throw new Error(ui.invalidMedia);
             }
           }
@@ -911,7 +913,8 @@
             return;
           }
           const image = document.createElement("img");
-          image.alt = chapterTitle + (media.length > 1 ? ui.page(pageIndex + 1) : "") + " · " + ui.portfolio(config.title);
+          image.alt = mediaData.alt?.[isEnglish ? "en" : "zh"]
+            || chapterTitle + (media.length > 1 ? ui.page(pageIndex + 1) : "") + " · " + ui.portfolio(config.title);
           image.width = Number(mediaData.width);
           image.height = Number(mediaData.height);
           image.loading = index === 0 && pageIndex === 0 ? "eager" : "lazy";
@@ -923,8 +926,19 @@
             if (section.querySelectorAll(".project-portfolio-page:not(.project-feature-board).is-loaded").length === media.length) section.classList.add("is-loaded");
           });
           image.addEventListener("error", () => mediaFailed(page, image));
+          if (mediaData.mobile) {
+            const picture = document.createElement("picture");
+            const source = document.createElement("source");
+            source.media = "(max-width: 600px)";
+            source.srcset = mediaData.mobile.src;
+            source.width = mediaData.mobile.width;
+            source.height = mediaData.mobile.height;
+            picture.append(source, image);
+            page.append(picture);
+          } else {
+            page.append(image);
+          }
           image.src = mediaData.src;
-          page.append(image);
           section.append(page);
         });
       }

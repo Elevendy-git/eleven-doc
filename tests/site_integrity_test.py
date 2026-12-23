@@ -427,6 +427,16 @@ class IntegrityCheck:
                         src = image["src"]
                         if not isinstance(src, str) or not src.startswith(self.base + f"assets/{project}/"):
                             raise ValueError(f"image path is outside its project: {src!r}")
+                        if "mobile" in image:
+                            mobile = image["mobile"]
+                            if image.get("type") == "video" or not isinstance(mobile, dict):
+                                raise ValueError("invalid mobile image")
+                            if any(type(mobile.get(key)) is not int or mobile[key] < 1 for key in ("width", "height")):
+                                raise ValueError("invalid mobile image dimensions")
+                            mobile_src = mobile["src"]
+                            if not isinstance(mobile_src, str) or not mobile_src.startswith(self.base + f"assets/{project}/"):
+                                raise ValueError(f"mobile image path is outside its project: {mobile_src!r}")
+                            self.reference(mobile_src, self.base, relative)
                         if image.get("type") == "video":
                             poster = image["poster"]
                             project_dir = (self.site / "assets" / project).resolve()

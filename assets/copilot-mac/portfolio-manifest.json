@@ -91,10 +91,12 @@
       "type": "text",
       "paragraphs": {
         "zh": [
-          "执行过程通过分步骤的时间线呈现，区分已完成、进行中与待处理的工作，展开步骤还可以查看处理详情和参考来源。成果打开后，对话保留在左侧，右侧为幻灯片、文档或表格展开编辑空间。用户可以对照任务上下文检查结果，选中文字或单元格，通过浮动工具栏调整格式，或调用 Ask Copilot 和 AI edits 继续完善内容。"
+          "用户可以从时间线上一眼看出 AI 做到了哪一步，接下来要做什么。为了让用户看清每一步的具体操作，我们设计了五类组件。展开步骤，就能看到进度说明、搜索词、参考来源、相关文件或正在生成的成果。",
+          "成果打开后，对话保留在左侧，右侧为幻灯片、文档或表格展开编辑空间。用户可以对照任务上下文检查结果，选中文字或单元格，通过浮动工具栏调整格式，或调用 Ask Copilot 和 AI edits 继续完善内容。"
         ],
         "en": [
-          "A step-by-step timeline separates completed, active, and upcoming work, with expandable details and reference sources. Opening a deliverable keeps the conversation on the left and gives the slide deck, document, or spreadsheet an editing workspace on the right. Users can review the result alongside the task context, select text or cells, and use the floating toolbar to adjust formatting or continue refining content with Ask Copilot and AI edits."
+          "The timeline shows what Copilot has finished, what it’s doing now, and what comes next. We designed five types of components so users can expand a step to see progress updates, search queries, sources, related files, or previews of work in progress.",
+          "Opening a deliverable keeps the conversation on the left and gives the slide deck, document, or spreadsheet an editing workspace on the right. Users can review the result alongside the task context, select text or cells, and use the floating toolbar to adjust formatting or continue refining content with Ask Copilot and AI edits."
         ]
       },
       "pages": [
@@ -102,6 +104,20 @@
           "src": "/assets/copilot-mac/tasks/task-generation-progress.webp?v=630e02ef83b4",
           "width": 1728,
           "height": 1117
+        },
+        {
+          "src": "/assets/copilot-mac/tasks/task-progress-components.webp?v=1d49904c90c0",
+          "width": 1728,
+          "height": 1117,
+          "mobile": {
+            "src": "/assets/copilot-mac/tasks/task-progress-components-mobile.webp?v=cf430b5ef5d5",
+            "width": 800,
+            "height": 2770
+          },
+          "alt": {
+            "zh": "工业革命演示文稿的任务进度。AI 已完成历史研究，正在分析工业革命对现代的影响，接下来将整理内容并制作幻灯片。图中还展示了搜索词、网页来源、文件和成果预览组件。",
+            "en": "Industrial Revolution deck timeline. Historical research is complete, modern impact is under review, and outlining and slide creation are queued. Examples show search queries, web sources, files and artifact previews."
+          }
         },
         {
           "src": "/assets/copilot-mac/tasks/task-slides-editor.webp?v=e21979c7e060",
